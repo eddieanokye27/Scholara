@@ -1,11 +1,32 @@
 import pytest
 
-from scholara.graph import CONCEPT_IDS, PROVISIONAL_EDGES, PrerequisiteGraph
+from scholara.graph import CONCEPT_IDS, FROZEN_EDGES, PrerequisiteGraph
 
 
-def test_stable_identifiers_and_provisional_graph():
+def test_stable_identifiers_and_frozen_graph():
     assert len(CONCEPT_IDS) == 8
-    assert PrerequisiteGraph().edges == PROVISIONAL_EDGES
+    assert PrerequisiteGraph().edges == FROZEN_EDGES
+
+
+def test_frozen_snapshot_and_independence_dependency():
+    import json
+    from pathlib import Path
+    from scholara.graph import GRAPH_VERSION
+
+    snapshot = json.loads((Path(__file__).resolve().parents[1] / "data/prerequisite_graph_v1.json").read_text())
+    assert snapshot["model_id"] == GRAPH_VERSION
+    assert snapshot["status"] == "frozen"
+    assert tuple(snapshot["concepts"]) == CONCEPT_IDS
+    assert tuple(tuple(edge) for edge in snapshot["edges"]) == FROZEN_EDGES
+    graph = PrerequisiteGraph()
+    # The product definition alone needs joint probability, but the approved
+    # independence-04 question also uses conditional probability explicitly.
+    assert graph.direct_prerequisites("independence") == ("conditional_probability",)
+    assert graph.required_concepts("independence") == frozenset({
+        "events", "joint_probability", "conditional_probability", "independence",
+    })
+    assert graph.is_eligible("independence", {"conditional_probability": 0.90})
+    assert not graph.is_eligible("independence", {"conditional_probability": 0.89})
 
 
 def test_direction_transitive_prerequisites_and_unrelated_concepts():
@@ -30,13 +51,13 @@ def test_backward_bfs_discovers_nearest_parents_first():
 
 def test_topological_sort_is_deterministic_across_edge_order():
     forward = PrerequisiteGraph()
-    reverse = PrerequisiteGraph(edges=tuple(reversed(PROVISIONAL_EDGES)))
+    reverse = PrerequisiteGraph(edges=tuple(reversed(FROZEN_EDGES)))
     assert forward.topological_order() == reverse.topological_order()
     assert forward.required_order("naive_bayes") == reverse.required_order("naive_bayes")
     order = forward.required_order("naive_bayes")
     assert order[0] == "events"
     assert order[-1] == "naive_bayes"
-    for source, target in PROVISIONAL_EDGES:
+    for source, target in FROZEN_EDGES:
         assert order.index(source) < order.index(target)
 
 

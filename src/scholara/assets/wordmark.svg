@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 163 38">
+  <g fill="none" stroke="#c6f58a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 10l13 6 13-6M3 17l13 6 13-6M3 24l13 6 13-6"/>
+    <path d="M3 10l13-6 13 6-13 6z" fill="#c6f58a"/>
+  </g>
+  <text x="40" y="28" fill="#f1f6f4" font-family="system-ui,sans-serif" font-size="26" font-weight="650" letter-spacing="-1">Scholara</text>
+</svg>

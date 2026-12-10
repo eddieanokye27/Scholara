@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "model_id": "prerequisites-v1",
+  "status": "frozen",
+  "frozen_on": "2026-12-09",
+  "review": "Codex modeling review requested by project owner; not empirical validation",
+  "rationale": "docs/prerequisite-model.md",
+  "concepts": [
+    "events",
+    "joint_probability",
+    "conditional_probability",
+    "independence",
+    "total_probability",
+    "bayes_theorem",
+    "conditional_independence",
+    "naive_bayes"
+  ],
+  "edges": [
+    [
+      "events",
+      "joint_probability"
+    ],
+    [
+      "events",
+      "conditional_probability"
+    ],
+    [
+      "joint_probability",
+      "conditional_probability"
+    ],
+    [
+      "conditional_probability",
+      "independence"
+    ],
+    [
+      "conditional_probability",
+      "total_probability"
+    ],
+    [
+      "conditional_probability",
+      "bayes_theorem"
+    ],
+    [
+      "total_probability",
+      "bayes_theorem"
+    ],
+    [
+      "conditional_probability",
+      "conditional_independence"
+    ],
+    [
+      "independence",
+      "conditional_independence"
+    ],
+    [
+      "bayes_theorem",
+      "naive_bayes"
+    ],
+    [
+      "conditional_independence",
+      "naive_bayes"
+    ]
+  ],
+  "review_inputs_sha256": {
+    "L9 - Bayesian Networks.pdf": "e6985fd941029b9dcf00bd9696227d2e41d9b9142e1c9e1650555c2cc24809c6",
+    "data/question_bank.json": "c3e20fdea97f8e63ca5f0e014298c9fc4be47f51294868ba63a98e415ebd9eca"
+  }
+}

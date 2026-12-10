@@ -1,0 +1,424 @@
+{
+  "schema_version": 1,
+  "source_pdf": "L9 - Bayesian Networks.pdf",
+  "review_status": "reviewed",
+  "reviewed_by": "Project owner (review confirmed in chat)",
+  "questions": [
+    {
+      "identifier": "events-01",
+      "concept": "events",
+      "prompt": "One lunch is bought from exactly one of three eateries: Burger Bar (BB), Pizza Place (PP), or Sushi Shop (SS). Which set represents the event 'the lunch is from BB or PP'?",
+      "choices": [
+        "{BB}",
+        "{BB, PP}",
+        "{SS}",
+        "{BB, PP, SS}"
+      ],
+      "correct_index": 1,
+      "explanation": "An event is a set of possible outcomes. 'BB or PP' contains the two outcomes BB and PP, and excludes SS. This is a prerequisite refresher using the eatery categories on PDF page 10; the slide does not explicitly teach event-set notation."
+    },
+    {
+      "identifier": "events-02",
+      "concept": "events",
+      "prompt": "For a single lunch, Eatery takes exactly one value: BB, PP, or SS. What is true of the events Eatery = BB and Eatery = PP?",
+      "choices": [
+        "They are the same event.",
+        "They include every possible eatery between them.",
+        "They must occur together.",
+        "They are mutually exclusive: both cannot occur for that lunch."
+      ],
+      "correct_index": 3,
+      "explanation": "A variable has only one value in a particular outcome. The events Eatery = BB and Eatery = PP are disjoint, although their union excludes SS and is not exhaustive. Prerequisite refresher based on the categorical variable on PDF page 10."
+    },
+    {
+      "identifier": "events-03",
+      "concept": "events",
+      "prompt": "Suppose Travel can take only the values 8 minutes or 15 minutes. If P(Travel = 8) = 0.28, what is P(Travel = 15)?",
+      "choices": [
+        "0.72",
+        "0.14",
+        "0.28",
+        "1.28"
+      ],
+      "correct_index": 0,
+      "explanation": "The two values are mutually exclusive and exhaustive, so their probabilities sum to 1. P(Travel = 15) = 1 - 0.28 = 0.72. Prerequisite refresher using the two Travel values on PDF page 10; 0.28 is specified for this question."
+    },
+    {
+      "identifier": "events-04",
+      "concept": "events",
+      "prompt": "A Boolean node X has P(X = true | parents = u) = 0.35 for a fixed parent assignment u with positive probability. What is P(X = false | parents = u)?",
+      "choices": [
+        "1.35",
+        "0.175",
+        "0.65",
+        "0.35"
+      ],
+      "correct_index": 2,
+      "explanation": "Within the same parent assignment, true and false are complementary outcomes. Their conditional probabilities sum to 1, giving 1 - 0.35 = 0.65. PDF page 34 explicitly uses this complement rule for Boolean conditional-probability tables."
+    },
+    {
+      "identifier": "joint_probability-01",
+      "concept": "joint_probability",
+      "prompt": "What does the joint probability P(Eatery = BB, Travel = 8) describe?",
+      "choices": [
+        "The sum of the separate probabilities of Eatery = BB and Travel = 8.",
+        "The probability that neither event occurs.",
+        "The probability that both Eatery = BB and Travel = 8 occur.",
+        "The probability of Eatery = BB after Travel = 8 is known."
+      ],
+      "correct_index": 2,
+      "explanation": "A joint probability refers to simultaneous assignments, equivalent to an intersection of events. Conditioning would instead use a vertical bar, as in P(Eatery = BB | Travel = 8). PDF pages 12-13 distinguish joint assignments from conditional factors."
+    },
+    {
+      "identifier": "joint_probability-02",
+      "concept": "joint_probability",
+      "prompt": "For an illustrative eatery model, P(Eatery = BB) = 0.40 and P(Travel = 8 | Eatery = BB) = 0.30. What is P(Eatery = BB, Travel = 8)?",
+      "choices": [
+        "0.12",
+        "0.75",
+        "0.10",
+        "0.70"
+      ],
+      "correct_index": 0,
+      "explanation": "The multiplication rule gives P(BB, 8) = P(8 | BB)P(BB) = 0.30 × 0.40 = 0.12. Independence is not required because the supplied probability is already conditional on BB. Rule: PDF pages 12-13; numerical values are an original illustrative example."
+    },
+    {
+      "identifier": "joint_probability-03",
+      "concept": "joint_probability",
+      "prompt": "BB, PP, and SS are the only possible eateries. A joint table gives P(BB, Travel = 8) = 0.10, P(PP, Travel = 8) = 0.12, and P(SS, Travel = 8) = 0.06. What is the marginal probability P(Travel = 8)?",
+      "choices": [
+        "0.94",
+        "0.12",
+        "0.00072",
+        "0.28"
+      ],
+      "correct_index": 3,
+      "explanation": "Sum the disjoint joint-table entries over every value of Eatery: 0.10 + 0.12 + 0.06 = 0.28. Marginalization is illustrated on PDF page 9 and pages 19-24. This question supplies a complete slice of the joint table."
+    },
+    {
+      "identifier": "joint_probability-04",
+      "concept": "joint_probability",
+      "prompt": "Suppose P(BB) = 0.40, P(Travel = 8 | BB) = 0.30, and P(Price = 20 | BB, Travel = 8) = 0.50. Without making an independence assumption, what is P(BB, Travel = 8, Price = 20)?",
+      "choices": [
+        "0.20",
+        "0.06",
+        "1.20",
+        "0.15"
+      ],
+      "correct_index": 1,
+      "explanation": "The chain rule multiplies the prior and the two appropriately conditioned probabilities: 0.40 × 0.30 × 0.50 = 0.06. The last factor retains Travel = 8, so no Naïve Bayes simplification is used. Rule: PDF pages 6 and 13; numbers are an original illustrative example."
+    },
+    {
+      "identifier": "conditional_probability-01",
+      "concept": "conditional_probability",
+      "prompt": "In P(Eatery = BB | Travel = 8), which statement correctly identifies the evidence and the query?",
+      "choices": [
+        "Eatery = BB is known evidence; Travel = 8 is the queried event.",
+        "Both variable values are unobserved evidence.",
+        "The expression states that Eatery and Travel are independent.",
+        "Travel = 8 is known evidence; Eatery = BB is the queried event."
+      ],
+      "correct_index": 3,
+      "explanation": "Values to the right of the conditioning bar are given evidence; the probability to the left is queried under that evidence. PDF page 11 uses exactly this evidence/query distinction."
+    },
+    {
+      "identifier": "conditional_probability-02",
+      "concept": "conditional_probability",
+      "prompt": "Events A and B have P(A and B) = 0.18 and P(B) = 0.60. What is P(A | B)?",
+      "choices": [
+        "0.108",
+        "0.30",
+        "0.78",
+        "0.60"
+      ],
+      "correct_index": 1,
+      "explanation": "For P(B) > 0, P(A | B) = P(A and B) / P(B) = 0.18 / 0.60 = 0.30. The joint-over-evidence form is used on PDF page 19. These events and numerical values are an original prerequisite calculation."
+    },
+    {
+      "identifier": "conditional_probability-03",
+      "concept": "conditional_probability",
+      "prompt": "You know only P(H) = 0.25 and P(E | H) = 0.80. Is P(H | E) determined by these two values?",
+      "choices": [
+        "Yes, it is 0.80.",
+        "Yes, it is 0.20.",
+        "No; more information, such as P(E), is needed.",
+        "Yes, it is 0.25."
+      ],
+      "correct_index": 2,
+      "explanation": "The given values determine P(H and E) = 0.25 × 0.80 = 0.20, but P(H | E) also needs division by P(E). Reversing the conditioning is not generally valid. The denominator in the Bayes formula on PDF page 4 demonstrates the missing information."
+    },
+    {
+      "identifier": "conditional_probability-04",
+      "concept": "conditional_probability",
+      "prompt": "If P(E) = 0, what does the ordinary ratio definition P(H | E) = P(H and E) / P(E) tell us?",
+      "choices": [
+        "The ratio is undefined because its denominator is zero.",
+        "P(H | E) must be 0.",
+        "P(H | E) must be 1.",
+        "P(H | E) must equal P(H)."
+      ],
+      "correct_index": 0,
+      "explanation": "The ordinary discrete ratio definition requires positive-probability evidence. Division by zero does not define a posterior. This prerequisite boundary condition applies to the normalizing denominator used on PDF pages 4 and 19; the slides do not explicitly discuss zero-probability evidence."
+    },
+    {
+      "identifier": "independence-01",
+      "concept": "independence",
+      "prompt": "Which equality defines ordinary (marginal) independence of two events A and B?",
+      "choices": [
+        "P(A and B) = P(A)P(B)",
+        "P(A and B) = P(A) + P(B)",
+        "P(A and B) = 0 for every pair A, B",
+        "P(A) = P(B)"
+      ],
+      "correct_index": 0,
+      "explanation": "Independent events have a joint probability equal to the product of their marginal probabilities. Equal marginals alone do not establish independence. This is a prerequisite refresher for the factorization discussion on PDF pages 6 and 12, which focuses on conditional rather than ordinary independence."
+    },
+    {
+      "identifier": "independence-02",
+      "concept": "independence",
+      "prompt": "Suppose P(A) = 0.40, P(B) = 0.50, and P(A and B) = 0.20. Are A and B independent?",
+      "choices": [
+        "No, because independent events cannot occur together.",
+        "No, because P(A) and P(B) differ.",
+        "Yes, because 0.20 = 0.40 × 0.50.",
+        "Yes, because 0.40 + 0.50 is less than 1."
+      ],
+      "correct_index": 2,
+      "explanation": "P(A)P(B) = 0.40 × 0.50 = 0.20 equals the joint probability, satisfying the independence criterion. Independent events can occur together. This original prerequisite example supports the factorization ideas on PDF pages 6 and 12; it is not a worked slide example."
+    },
+    {
+      "identifier": "independence-03",
+      "concept": "independence",
+      "prompt": "A and B are mutually exclusive, with P(A) = 0.40 and P(B) = 0.30. Are they independent?",
+      "choices": [
+        "Yes, because their probabilities sum to less than 1.",
+        "No, because their joint probability is 0 but P(A)P(B) is 0.12.",
+        "There is not enough information to determine independence.",
+        "Yes, because mutually exclusive always means independent."
+      ],
+      "correct_index": 1,
+      "explanation": "Mutual exclusivity gives P(A and B) = 0. Independence would require 0.40 × 0.30 = 0.12. Since these differ, the events are dependent. This is supplementary prerequisite practice; mutual exclusivity versus independence is not explicitly taught in this lecture."
+    },
+    {
+      "identifier": "independence-04",
+      "concept": "independence",
+      "prompt": "Suppose P(A) = 0.30, P(B) = 0.40, and P(A | B) = 0.50. What follows?",
+      "choices": [
+        "A and B are independent because P(B) > 0.",
+        "A and B are mutually exclusive.",
+        "A and B must be the same event.",
+        "A and B are not independent, because observing B changes the probability of A."
+      ],
+      "correct_index": 3,
+      "explanation": "When P(B) > 0, independence implies P(A | B) = P(A). Here 0.50 differs from 0.30, so A and B are dependent. This is an original prerequisite refresher for the dependence and conditioning distinctions used on PDF pages 36-39."
+    },
+    {
+      "identifier": "total_probability-01",
+      "concept": "total_probability",
+      "prompt": "H1, H2, and H3 are mutually exclusive, exhaustive hypotheses with positive probabilities. Which expression gives P(E)?",
+      "choices": [
+        "P(E | H1)P(E | H2)P(E | H3)",
+        "P(E | H1)P(H1) + P(E | H2)P(H2) + P(E | H3)P(H3)",
+        "P(E | H1) + P(E | H2) + P(E | H3)",
+        "P(H1 | E)P(H1) + P(H2 | E)P(H2) + P(H3 | E)P(H3)"
+      ],
+      "correct_index": 1,
+      "explanation": "The hypotheses partition the possible outcomes, so the evidence probability is the sum of each joint term P(E | Hi)P(Hi). PDF page 4 uses this weighted sum as the Bayes denominator; page 9 also sums over hypotheses."
+    },
+    {
+      "identifier": "total_probability-02",
+      "concept": "total_probability",
+      "prompt": "Suppose P(H) = 0.60, P(E | H) = 0.80, and P(E | not H) = 0.10. What is P(E)?",
+      "choices": [
+        "0.52",
+        "0.48",
+        "0.54",
+        "0.90"
+      ],
+      "correct_index": 0,
+      "explanation": "H and its complement partition the outcomes. P(E) = 0.80 × 0.60 + 0.10 × 0.40 = 0.48 + 0.04 = 0.52. Rule: the denominator on PDF page 4; numerical values are an original example."
+    },
+    {
+      "identifier": "total_probability-03",
+      "concept": "total_probability",
+      "prompt": "A lunch comes from BB, PP, or SS with probabilities 0.50, 0.30, and 0.20. The probabilities of an 8-minute trip given those eateries are 0.20, 0.40, and 0.30 respectively. What is P(Travel = 8)?",
+      "choices": [
+        "0.10",
+        "0.90",
+        "0.30",
+        "0.28"
+      ],
+      "correct_index": 3,
+      "explanation": "Sum across the three eateries: 0.20 × 0.50 + 0.40 × 0.30 + 0.30 × 0.20 = 0.10 + 0.12 + 0.06 = 0.28. These are the lecture's supplied probabilities on PDF pages 3-4, used here to ask for the normalizing evidence probability."
+    },
+    {
+      "identifier": "total_probability-04",
+      "concept": "total_probability",
+      "prompt": "Assume P(E) > 0 and H ranges over a finite, exhaustive set of values with P(H = h | E) > 0. Which expression correctly marginalizes H to obtain P(X = x | E), without any independence assumption?",
+      "choices": [
+        "product_h P(X = x | H = h, E)",
+        "sum_h P(X = x | H = h, E)",
+        "sum_h P(X = x | H = h, E)P(H = h | E)",
+        "sum_h P(X = x | H = h)P(H = h)"
+      ],
+      "correct_index": 2,
+      "explanation": "Apply total probability within the evidence E: weight each conditional term by the posterior probability of H under that same evidence. Conditioning on E must be retained in both factors. PDF page 9 gives this evidence-inference decomposition."
+    },
+    {
+      "identifier": "bayes_theorem-01",
+      "concept": "bayes_theorem",
+      "prompt": "For P(E) > 0 and P(H) > 0, which expression gives the posterior P(H | E)?",
+      "choices": [
+        "P(E | H) / P(H)",
+        "P(E | H)P(E) / P(H)",
+        "P(E | H)P(H) / P(E)",
+        "P(H | E)P(E) / P(H)"
+      ],
+      "correct_index": 2,
+      "explanation": "Bayes' theorem multiplies the likelihood P(E | H) by the prior P(H), then divides by the evidence probability P(E). PDF page 4 applies this rule to the eatery hypothesis."
+    },
+    {
+      "identifier": "bayes_theorem-02",
+      "concept": "bayes_theorem",
+      "prompt": "Suppose P(H) = 0.20, P(E | H) = 0.60, and P(E | not H) = 0.10. What is P(H | E)?",
+      "choices": [
+        "0.20",
+        "0.75",
+        "0.12",
+        "0.60"
+      ],
+      "correct_index": 3,
+      "explanation": "P(H and E) = 0.60 × 0.20 = 0.12. P(E) = 0.12 + 0.10 × 0.80 = 0.20. The posterior is 0.12 / 0.20 = 0.60. Rule: PDF page 4; these numerical values form an original illustrative example."
+    },
+    {
+      "identifier": "bayes_theorem-03",
+      "concept": "bayes_theorem",
+      "prompt": "Only 1% of messages belong to category H. A signal E appears in 90% of H messages and 10% of messages outside H. For a message with signal E, what is P(H | E)?",
+      "choices": [
+        "1/12 (about 0.0833)",
+        "0.50",
+        "0.90",
+        "0.009"
+      ],
+      "correct_index": 0,
+      "explanation": "The numerator is 0.90 × 0.01 = 0.009. The evidence probability is 0.009 + 0.10 × 0.99 = 0.108. Thus P(H | E) = 0.009 / 0.108 = 1/12, about 8.33%. A high likelihood alone does not overcome a small prior. Original base-rate example applying the formula on PDF page 4."
+    },
+    {
+      "identifier": "bayes_theorem-04",
+      "concept": "bayes_theorem",
+      "prompt": "H1, H2, and H3 are the only hypotheses. For evidence E their unnormalized Bayes scores P(E | Hi)P(Hi) are 0.06, 0.09, and 0.15 respectively. What is P(H3 | E)?",
+      "choices": [
+        "0.20",
+        "0.50",
+        "0.15",
+        "0.30"
+      ],
+      "correct_index": 1,
+      "explanation": "The evidence probability is the sum of all scores, 0.06 + 0.09 + 0.15 = 0.30. Dividing H3's score by that total gives 0.15 / 0.30 = 0.50. Rule: PDF pages 4 and 6; these scores are an original example."
+    },
+    {
+      "identifier": "conditional_independence-01",
+      "concept": "conditional_independence",
+      "prompt": "If X and Y are conditionally independent given H, which equality holds for assignments with P(Y = y, H = h) > 0?",
+      "choices": [
+        "P(X = x | Y = y, H = h) = P(X = x | H = h)",
+        "P(X = x | Y = y) = P(X = x)",
+        "P(X = x | H = h) = P(X = x)",
+        "P(X = x, Y = y | H = h) = 0"
+      ],
+      "correct_index": 0,
+      "explanation": "Once H is known, learning Y adds no information about X under conditional independence. This does not assert marginal independence of X and Y or independence from H. PDF pages 6 and 14 use these conditional-independence semantics."
+    },
+    {
+      "identifier": "conditional_independence-02",
+      "concept": "conditional_independence",
+      "prompt": "Travel and Price are conditionally independent given Eatery. For Eatery = BB, P(Travel = 8 | BB) = 0.70 and P(Price = 20 | BB) = 0.20. What is P(Travel = 8, Price = 20 | BB)?",
+      "choices": [
+        "0.90",
+        "0.14",
+        "0.35",
+        "0.70"
+      ],
+      "correct_index": 1,
+      "explanation": "Conditional independence permits multiplication within the same condition BB: 0.70 × 0.20 = 0.14. This rule does not require Travel and Price to be marginally independent. Rule: PDF page 6; the numerical values are an original example."
+    },
+    {
+      "identifier": "conditional_independence-03",
+      "concept": "conditional_independence",
+      "prompt": "For positive-probability conditions, P(E2 | H) = 0.20 but P(E2 | E1, H) = 0.60. Can E1 and E2 be conditionally independent given H?",
+      "choices": [
+        "There is not enough information because P(H) is not supplied.",
+        "Yes, because both probabilities are between 0 and 1.",
+        "Yes, because both expressions condition on H.",
+        "No, because E1 changes the conditional probability of E2 even after H is known."
+      ],
+      "correct_index": 3,
+      "explanation": "Conditional independence requires P(E2 | E1, H) = P(E2 | H) whenever the conditions have positive probability. The stated unequal values disprove it. PDF page 6 contrasts the general chain rule with the extra Naïve Bayes assumption; page 9 retains earlier evidence in general."
+    },
+    {
+      "identifier": "conditional_independence-04",
+      "concept": "conditional_independence",
+      "prompt": "A Bayesian network has exactly three nodes H, X, and Y, with edges H -> X and H -> Y only. Which statement is guaranteed by this network's factorization for positive-probability conditioning values?",
+      "choices": [
+        "H and X are independent.",
+        "H and Y are independent.",
+        "X and Y are conditionally independent given H.",
+        "X and Y are marginally independent."
+      ],
+      "correct_index": 2,
+      "explanation": "The network factorizes as P(H, X, Y) = P(H)P(X | H)P(Y | H). Therefore X and Y are independent given H. Sharing a cause does not guarantee marginal independence. PDF pages 10-14 illustrate this structure using Eatery, Travel, and Price."
+    },
+    {
+      "identifier": "naive_bayes-01",
+      "concept": "naive_bayes",
+      "prompt": "What assumption lets a Naïve Bayes classifier replace P(e1, ..., en | H) with a product of feature likelihoods?",
+      "choices": [
+        "All hypotheses have the same prior probability.",
+        "The features are marginally independent without conditioning on H.",
+        "Every feature has the same probability under every hypothesis.",
+        "The features are mutually conditionally independent given the hypothesis H."
+      ],
+      "correct_index": 3,
+      "explanation": "Naïve Bayes assumes the full conditional feature distribution factorizes as a product of P(ek | H). For more than two features, pairwise conditional independence alone is insufficient for this full factorization. PDF pages 6 and 8 state the factorization assumption."
+    },
+    {
+      "identifier": "naive_bayes-02",
+      "concept": "naive_bayes",
+      "prompt": "There are two classes. P(H1) = 0.40 and P(H2) = 0.60. Given H1, the observed features have likelihoods 0.80 and 0.50; given H2, they have likelihoods 0.20 and 0.40. Under Naïve Bayes, which class has the larger unnormalized posterior score?",
+      "choices": [
+        "They tie, each with score 0.208.",
+        "H1, with score 0.40.",
+        "H1, with score 0.16.",
+        "H2, with score 0.048."
+      ],
+      "correct_index": 2,
+      "explanation": "Score(H1) = 0.40 × 0.80 × 0.50 = 0.16. Score(H2) = 0.60 × 0.20 × 0.40 = 0.048. Since 0.16 > 0.048, choose H1. These are scores, not normalized probabilities. Rule: PDF page 8; numbers are an original classification example."
+    },
+    {
+      "identifier": "naive_bayes-03",
+      "concept": "naive_bayes",
+      "prompt": "Two classes H1 and H2 each have prior 0.50. The two observed features have likelihoods 0.60 and 0.40 under H1, and 0.30 and 0.60 under H2. Under Naïve Bayes, what is P(H1 | both observed features)?",
+      "choices": [
+        "0.21",
+        "4/7 (about 0.5714)",
+        "0.50",
+        "0.12"
+      ],
+      "correct_index": 1,
+      "explanation": "Score(H1) = 0.50 × 0.60 × 0.40 = 0.12 and score(H2) = 0.50 × 0.30 × 0.60 = 0.09. Normalize to get 0.12 / (0.12 + 0.09) = 4/7, about 0.5714. Rule: the normalized classifier formula on PDF page 8; numbers are an original example."
+    },
+    {
+      "identifier": "naive_bayes-04",
+      "concept": "naive_bayes",
+      "prompt": "In Naïve Bayes classification with positive-probability observed evidence e, why can we select the class maximizing P(Hi) × product_k P(ek | Hi) without first normalizing?",
+      "choices": [
+        "The normalizing denominator is the same positive value for every candidate class, so it does not change their ranking.",
+        "Every unnormalized score is already a probability distribution over classes.",
+        "The prior probabilities cancel out of the numerator.",
+        "Conditional independence guarantees that one class has posterior probability 1."
+      ],
+      "correct_index": 0,
+      "explanation": "Each posterior equals its class score divided by the same P(e). Dividing by a common positive constant preserves which score is largest. Scores still require normalization if actual posterior probabilities are requested. PDF pages 7-8 distinguish choosing an argmax from normalizing probabilities."
+    }
+  ]
+}

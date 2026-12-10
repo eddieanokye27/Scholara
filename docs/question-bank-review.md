@@ -30,7 +30,7 @@ Prompts and explanations are drafted for this bank, not copied as lecture exerci
 ## Scientific assumptions requiring attention
 
 - This lecture concentrates on Bayesian networks and inference and assumes some of the proposal's eight prerequisite concepts. The project owner approved the current bank, including its prerequisite refreshers. Assumed background is still not explicitly taught slide content; supplementary notes may help a future demonstration.
-- The Bayesian-network edges in the questions concern dependence among random variables. They are not the tutor's prerequisite edges between concepts. Inspecting these slides does not validate the provisional tutor graph, which remains unchanged.
+- The Bayesian-network edges in the questions concern dependence among random variables. They are not the tutor's prerequisite edges between concepts. A subsequent Codex modeling review froze the tutor graph as prerequisites-v1 with the same 11 edges; see [the rationale](prerequisite-model.md). This is content-based justification rather than empirical validation.
 - The first item for each concept is conceptual and will be its diagnostic under current bank ordering. Later items include computations and applications. The user approved the bank, but difficulty has not been calibrated or independently evaluated.
 - Naïve Bayes questions assume full conditional factorization of the observed features given each class. No smoothing or parameter estimation is assessed. Numerical questions state their needed assumptions locally.
 - Each item has four choices, with eight keyed answers in each position across the bank. Choices stay fixed; the app does not shuffle them. Four items per concept may still exhaust before the mastery estimate reaches 0.90. The existing exhaustion rule is unchanged.
@@ -41,7 +41,7 @@ Prompts and explanations are drafted for this bank, not copied as lecture exerci
 - [x] Project owner reported reviewing the bank and approved it in chat.
 - [x] Recorded reviewer identity as the project owner and changed status to reviewed; no question text or answer key changed in this step.
 - [ ] Calibrate difficulty and assess finite-bank exhaustion in demonstrations; user approval is not a measured calibration result.
-- [ ] Review lecture-to-concept mappings and the tutor prerequisite graph separately.
+- [x] Codex completed a separate source-based modeling review and froze prerequisites-v1 on 2026-12-09 at the project owner's request. This is not empirical validation or an additional human review.
 
 ## Answer key for reviewer convenience
 

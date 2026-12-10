@@ -50,7 +50,7 @@ def test_empty_state_without_reviewed_content(monkeypatch):
     app = new_app()
     assert any("32 manually reviewed" in item.value for item in app.info)
     assert next(b for b in app.button if b.label == "Start practice").disabled
-    assert any("provisional" in item.value for item in app.warning)
+    assert any("Frozen prerequisite model" in item.value for item in app.caption)
     assert not app.radio
 
 
@@ -63,7 +63,7 @@ def test_actual_reviewed_bank_enables_practice():
     assert session.pending.question.identifier == "events-01"
     assert app.radio
     assert not any("SYNTHETIC" in item.value for item in app.warning)
-    assert any("provisional" in item.value for item in app.warning)
+    assert any("Frozen prerequisite model" in item.value for item in app.caption)
 
 
 def test_feedback_reruns_and_duplicate_submission_guard():
@@ -202,12 +202,12 @@ def test_start_action_uses_selected_target_without_claiming_fixture_review(monke
     factory = Mock(return_value=created)
     monkeypatch.setattr(ui, "start_session", factory)
     app = new_app()
-    app.selectbox[0].select("bayes_theorem").run()
+    app.sidebar.selectbox[0].select("bayes_theorem").run()
     click(app, "Start practice")
     factory.assert_called_once_with("bayes_theorem", bank)
     assert app.session_state["practice"].session is created
     assert any("SYNTHETIC" in item.value for item in app.warning)
-    app.selectbox[0].select("events").run()
+    app.sidebar.selectbox[0].select("events").run()
     assert app.session_state["practice"].session is created
     assert len(created.presented_question_ids) == 1
 

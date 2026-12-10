@@ -6,7 +6,7 @@ from scholara.simulator import StudentScenario, run_simulation
 
 def main() -> None:
     print("SYNTHETIC DEVELOPMENT DEMONSTRATION — not final experiment results")
-    print("Provisional graph; no reviewed questions. Target: naive_bayes; r=0.50")
+    print("Frozen prerequisites-v1 graph; synthetic opportunities. Target: naive_bayes; r=0.50")
     scenario = StudentScenario(seed=20261125)
     for policy in Policy:
         result = run_simulation(scenario, "naive_bayes", policy, r=0.50)

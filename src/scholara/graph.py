@@ -20,7 +20,8 @@ CONCEPT_IDS = (
     "naive_bayes",
 )
 
-# Provisional, manually proposed edges; see docs/implementation-plan.md.
+# Historical pre-review model, retained for callers and legacy-save tests.
+# New sessions use FROZEN_EDGES below. See docs/prerequisite-model.md.
 PROVISIONAL_EDGES = (
     ("events", "joint_probability"),
     ("events", "conditional_probability"),
@@ -36,6 +37,10 @@ PROVISIONAL_EDGES = (
 )
 
 
+GRAPH_VERSION = "prerequisites-v1"
+FROZEN_EDGES = PROVISIONAL_EDGES  # Reviewed teaching order; includes independence-04's notation.
+
+
 @dataclass(frozen=True)
 class PrerequisiteGraph:
     """A DAG over a chosen subset of the eight stable concept identifiers.
@@ -45,7 +50,7 @@ class PrerequisiteGraph:
     """
 
     concepts: tuple[str, ...] = CONCEPT_IDS
-    edges: tuple[tuple[str, str], ...] = PROVISIONAL_EDGES
+    edges: tuple[tuple[str, str], ...] = FROZEN_EDGES
 
     def __post_init__(self) -> None:
         concepts = tuple(self.concepts)

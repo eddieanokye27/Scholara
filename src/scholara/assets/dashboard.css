@@ -1,0 +1,36 @@
+/* Scoped to the concept list and the app's own keyed cards and controls. */
+.sch-progress { list-style:none; margin:0; padding:0; }
+.sch-progress li { display:grid; grid-template-columns:minmax(9rem,1.2fr) minmax(6rem,1fr) minmax(9rem,.72fr);
+  align-items:center; gap:1rem; padding:.69rem .2rem; border-top:1px solid #304b4d; }
+.sch-progress strong {font-weight:550}
+.sch-progress small {color:#c6f58a; margin-left:.5em}
+.sch-progress .needs {color:#e9c597; font-size:.84rem}
+.sch-progress .estimate {display:flex; align-items:center; gap:.7rem; font-variant-numeric:tabular-nums}
+.sch-progress .estimate > span:last-child {min-width:3.4rem; text-align:right}
+.sch-progress .track {flex:1; height:5px; border-radius:5px; background:#355355; overflow:hidden}
+.sch-progress .track i {display:block; height:100%; background:#a4d27e}
+.sch-progress .state {font-size:.84rem; color:#bbcecc}
+.sch-progress .state::before {content:""; display:inline-block; width:.45rem; height:.45rem; margin-right:.5rem; border:1px solid currentColor; border-radius:50%}
+.sch-progress .ready .state,.sch-progress .met .state,.sch-progress .goal .state {color:#c6f58a}
+.sch-progress .blocked .state {color:#e9c597}
+.sch-progress .met .state::before {background:currentColor}
+.sch-progress .outside strong,.sch-progress .outside .estimate {color:#a8c0be}
+.st-key-goal_card,.st-key-next_card,.st-key-question_card,.st-key-feedback_card {background:#102f33}
+.st-key-goal_card,.st-key-next_card {height:100%}
+.st-key-nav_area button {justify-content:flex-start}
+.st-key-nav_active button {background:#1b3b38; color:#c6f58a; border-color:#486454}
+.st-key-primary_action button,.st-key-submit_answer button,.st-key-feedback_continue button {color:#112c20}
+@media(max-width:760px){
+ .sch-progress li {grid-template-columns: minmax(6rem,1fr) minmax(5rem,.8fr); gap:.2rem .75rem}
+ .sch-progress .state {grid-column:1/-1}
+}
+.st-key-question_card [role="radiogroup"] {gap:.45rem}
+.st-key-question_card [role="radiogroup"] label {
+  width:100%; min-height:44px; margin:0; padding:.55rem .8rem; align-items:center;
+  border:1px solid #426262; border-radius:.55rem; background:#143437;
+}
+.st-key-question_card [role="radiogroup"] label:hover,
+.st-key-question_card [role="radiogroup"] label:has(input:checked) {background:#24443c; border-color:#b4d78e}
+.st-key-question_card [role="radiogroup"] label:focus-within {outline:2px solid #c6f58a; outline-offset:2px}
+.st-key-question_card [role="radiogroup"] {width:100%; align-items:stretch}
+.st-key-question_card [role="radiogroup"] > div {width:100%}

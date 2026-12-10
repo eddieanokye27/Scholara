@@ -308,3 +308,14 @@ def test_v2_multiple_choice_content_round_trip_and_download_text(tmp_path):
     document["state"]["pending"]["question"]["correct_index"] = 0
     with pytest.raises(SessionFormatError):
         loads_session(json.dumps(document))
+
+
+def test_custom_graph_is_preserved_when_restoring(tmp_path):
+    legacy = PrerequisiteGraph(edges=(("events", "independence"),))
+    session = start_session("independence", QuestionBank(()), graph=legacy)
+    path = tmp_path / "legacy-graph.json"
+    save_session(session, path)
+    restored = load_session(path)
+    assert restored.graph.edges == legacy.edges
+    assert "conditional_probability" not in restored.required_concepts
+    assert "conditional_probability" in PrerequisiteGraph().required_concepts("independence")
