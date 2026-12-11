@@ -114,7 +114,7 @@ class SimulatedStudent:
         parents_mastered = all(self._mastery[parent] for parent in parents)
         response_draw = self._streams.uniform(concept, "response", opportunity)
         learning_draw = self._streams.uniform(concept, "learning", opportunity)
-        correct = response_draw < (0.90 if before else 0.25)
+        correct = response_draw < (0.90 if before else 0.25) # hardcoded threshold for measuring 'correctness' 
         learning_probability = 0.15 if parents_mastered else 0.15 * self._r
         after = before or learning_draw < learning_probability
         self._mastery[concept] = after
