@@ -35,7 +35,13 @@ def select_concept(
         raise ValueError("unknown policy")
     if len(required_order) != len(set(required_order)):
         raise ValueError("required order contains duplicates")
-    if tuple(required_order) != graph.topological_order(required_order):
+    graph.topological_order(required_order)  # Validate membership in the graph.
+    positions = {concept: index for index, concept in enumerate(required_order)}
+    if any(
+        positions[source] >= positions[target]
+        for source, target in graph.edges
+        if source in positions and target in positions
+    ):
         raise ValueError("required order must be topological")
     if isinstance(threshold, bool) or not isinstance(threshold, Real) or not 0 <= threshold <= 1 or not isfinite(threshold):
         raise ValueError("threshold must be a finite probability")

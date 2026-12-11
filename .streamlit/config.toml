@@ -1,0 +1,31 @@
+[theme]
+base = "dark"
+backgroundColor = "#0A2427"
+secondaryBackgroundColor = "#163638"
+textColor = "#F1F6F4"
+primaryColor = "#C6F58A"
+linkColor = "#C6F58A"
+borderColor = "#355355"
+codeBackgroundColor = "#102D30"
+greenColor = "#ADD982"
+orangeColor = "#E9B771"
+redColor = "#EA9991"
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "0.75rem"
+buttonRadius = "0.6rem"
+baseFontSize = 16
+headingFontSizes = ["2.3rem", "1.5rem", "1.15rem", "1rem", "1rem", "1rem"]
+headingFontWeights = [650, 600, 600, 600, 600, 600]
+metricValueFontSize = "1.75rem"
+paddingTop = "1rem"
+chartCategoricalColors = ["#C6F58A", "#7ECAC4", "#E9B771", "#B8A6D7"]
+
+[theme.sidebar]
+backgroundColor = "#071F22"
+secondaryBackgroundColor = "#17373A"
+borderColor = "#355355"
+paddingTop = "1rem"
+
+[client]
+toolbarMode = "viewer"

@@ -129,6 +129,13 @@ def history(session, *, key):
 
 
 def completion_guidance(session):
+    if session.auto_advance:
+        st.markdown(f"**Practice finished with {len(session.required_order)} tracked concepts at the threshold.**")
+        if session.question_count >= session.question_budget and len(session.required_order) < len(session.graph.concepts):
+            st.caption("The answer limit was reached after completing this topic, so the session cannot open another one.")
+        else:
+            st.caption("No further eligible topic remains in this prerequisite map.")
+        return
     st.markdown(f"**Goal completed: {title(session.target)} and its {len(session.required_order)-1} prerequisite concepts.**")
     next_topics = dependent_targets(session.graph, session.target)
     if next_topics:

@@ -58,6 +58,7 @@ class PracticeSession:
         parameters: BKTParameters | None = None,
         threshold: float = 0.90,
         question_budget: int = 100,
+        auto_advance: bool = False,
     ) -> None:
         if not isinstance(bank, QuestionBank):
             raise TypeError("bank must be a QuestionBank")
@@ -71,10 +72,13 @@ class PracticeSession:
             raise ValueError("threshold must be a finite probability")
         if isinstance(question_budget, bool) or not isinstance(question_budget, int) or not 1 <= question_budget <= 100:
             raise ValueError("question_budget must be an integer from 1 to 100")
+        if not isinstance(auto_advance, bool):
+            raise TypeError("auto_advance must be a bool")
 
         self.graph = graph if graph is not None else PrerequisiteGraph()
         if not isinstance(self.graph, PrerequisiteGraph):
             raise TypeError("graph must be a PrerequisiteGraph")
+        self.starting_target = target
         self.target = target
         self.required_concepts = self.graph.required_concepts(target)
         self.required_order = self.graph.required_order(target)
@@ -83,6 +87,7 @@ class PracticeSession:
         self.parameters = parameters
         self.threshold = float(threshold)
         self.question_budget = question_budget
+        self.auto_advance = auto_advance
         self.mastery = {concept: parameters.initial_mastery for concept in self.required_order}
         self.diagnostic_index = 0
         self.presented_question_ids: list[str] = []
@@ -109,6 +114,42 @@ class PracticeSession:
     def _goal_met(self) -> bool:
         return all(self.mastery[concept] >= self.threshold for concept in self.required_order)
 
+    def _advance_goal(self) -> bool:
+        """Extend a completed lesson to one eligible child, then another eligible topic."""
+
+        if not self.auto_advance or self.question_count >= self.question_budget:
+            return False
+        order = self.graph.topological_order()
+        direct_children = {
+            child for parent, child in self.graph.edges if parent == self.target
+        }
+        for candidates in (
+            (concept for concept in order if concept in direct_children),
+            (concept for concept in order if concept not in direct_children),
+        ):
+            for concept in candidates:
+                if concept in self.required_concepts:
+                    continue
+                if all(
+                    self.mastery.get(parent, -1) >= self.threshold
+                    for parent in self.graph.direct_prerequisites(concept)
+                ):
+                    self.target = concept
+                    self.required_concepts = self.required_concepts | {concept}
+                    self.required_order = (*self.required_order, concept)
+                    self.mastery[concept] = self.parameters.initial_mastery
+                    self.status = SessionStatus.ACTIVE
+                    self.stopping_reason = None
+                    return True
+        return False
+
+    def enable_auto_advance(self) -> None:
+        """Turn on graph progression for a UI session, including a completed save."""
+
+        self.auto_advance = True
+        if self.status is SessionStatus.COMPLETED:
+            self._advance_goal()
+
     def next_question(self) -> QuestionSelection | None:
         """Return a stable pending question, or select one if active."""
 
@@ -118,7 +159,8 @@ class PracticeSession:
             return self.pending
         if self.diagnostics_complete and self._goal_met():
             self._stop(SessionStatus.COMPLETED)
-            return None
+            if not self._advance_goal():
+                return None
         if self.question_count >= self.question_budget:
             self._stop(SessionStatus.BUDGET_EXHAUSTED)
             return None
@@ -192,6 +234,7 @@ class PracticeSession:
         # Diagnostics must finish first. A final-answer success wins over budget.
         if self.diagnostics_complete and self._goal_met():
             self._stop(SessionStatus.COMPLETED)
+            self._advance_goal()
         elif self.question_count >= self.question_budget:
             self._stop(SessionStatus.BUDGET_EXHAUSTED)
         return record
@@ -217,7 +260,8 @@ def start_session(
     parameters: BKTParameters | None = None,
     threshold: float = 0.90,
     question_budget: int = 100,
+    auto_advance: bool = False,
 ) -> PracticeSession:
     """Create an in-memory session; call next_question to present its first question."""
 
-    return PracticeSession(target, bank, policy, graph, parameters, threshold, question_budget)
+    return PracticeSession(target, bank, policy, graph, parameters, threshold, question_budget, auto_advance)

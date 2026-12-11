@@ -6,6 +6,7 @@ from scholara.session import PracticeSession, SessionStatus
 class PracticeController:
     def __init__(self, session: PracticeSession, *, restored: bool = False):
         self.session = session
+        self.advanced_to = None
         self.feedback = (
             session.answer_history[-1] if restored and session.answer_history and session.pending is None else None
         )
@@ -30,11 +31,14 @@ class PracticeController:
         if pending is None or pending.question.identifier != question_id:
             raise ValueError("answer does not match the pending question")
         correct = pending.question.grade(choice_index)
+        previous_target = self.session.target
         self.feedback = self.session.submit_answer(question_id, correct)
+        self.advanced_to = self.session.target if self.session.target != previous_target else None
         return self.feedback
 
     def continue_practice(self):
         if self.session.status is SessionStatus.PAUSED:
             raise ValueError("resume before continuing")
         self.feedback = None
+        self.advanced_to = None
         return self.current()

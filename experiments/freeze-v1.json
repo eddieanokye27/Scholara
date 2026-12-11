@@ -1,0 +1,30 @@
+{
+  "protocol_sha256": "a9ad88360acc9ab44b301e420b62b676a9b8cac45fa3db304a21a01269983120",
+  "source_sha256": {
+    "src/scholara/__init__.py": "9439988bdf3f166489947656ad874c493099654ff6856f24b46baf32adc8a164",
+    "src/scholara/bkt.py": "828f9a54ff898416d08bc635e8b63350453a051296ce4020451faaad388a5966",
+    "src/scholara/content.py": "954c370f4240967f649613a18f76b7edb243478ede8586f10e93a28d66343985",
+    "src/scholara/dashboard.py": "0a619f8b60e34d1f5ce181a9231c3fb7db3848f1cec5d2ed5e6ed560b6b1f8d0",
+    "src/scholara/evaluation.py": "309919a1517bc54700929b8e90e7c7e4cfa0f40c6da3add04dcf8f0683b4d16a",
+    "src/scholara/example.py": "b54bd3b7b64377bf44e9dc8df3eac97a5c00381fee82ce9235928baf63a17679",
+    "src/scholara/graph.py": "ed468778d12b09f692434c1743e35d0b0d47e65bb725ae0fec17cac81a241849",
+    "src/scholara/persistence.py": "724640fb6d535d7d0232bf77d2208199e6a57961f5cdb2f887c161cebb196f6e",
+    "src/scholara/persistence_example.py": "4476c14314c177c19748723848d0a08db7dce10edd4f9043027f93dc467dc3b0",
+    "src/scholara/policies.py": "17d1172ed991b1f7d09a9f231e90526c8f802fbcdaae92a18659741687c76043",
+    "src/scholara/practice.py": "56d65050a490d639a95f523966faeb7d065f95fe14c59322c2ed034c33130386",
+    "src/scholara/questions.py": "bf85548e3e3ab4f0378f77eb6bc7ef438856ed8aa3199a7f44718b62751456ff",
+    "src/scholara/session.py": "b4a3f3f72ecf830eb303028572f151559672447d06d16db8eb7709ea80b56048",
+    "src/scholara/session_example.py": "91a9b5ff5fd50f156852c1f5ef2b60a06a56d815d2942a7e06ed1e3cd9e49448",
+    "src/scholara/simulation_example.py": "c19266e19c4141b3bf8a6e4a61065680cae686c8cbaff42a777da8e457e39ced",
+    "src/scholara/simulator.py": "8768defd01d20f1cac02317861cef5d1b0137fc3e7796aa8aa76f1363f0920ee",
+    "src/scholara/ui.py": "d00251343ff779b996728a3f8e11f9a02b152d0536d87fb49f769f3fad5dd35f",
+    "src/scholara/visualization_data.py": "5144d3a73000eaf90e64f0f2b82621e65bd7643b36c4ec81b0d039e1e98449ee",
+    "src/scholara/visualizations.py": "42a103f1ae2ab21eede47e5bcfeb2535604f6a670b9247d6f71c99e84cfd39af",
+    "pyproject.toml": "47aeb833249a918fc3e1731e8428a4fd2885fb27fd50a579baf9959bf9202b6a",
+    "data/prerequisite_graph_v1.json": "95b8a439c5f2508f6e335fd23358b8c3df3e0b91b1b55434dab3fa8c6403e725",
+    "experiments/protocol-v1.json": "a9ad88360acc9ab44b301e420b62b676a9b8cac45fa3db304a21a01269983120"
+  },
+  "pilot_manifest_sha256": "7648ab3113c3dbb88ef840fca9e47e3ab0fadfbc24e82db35ac0de297f10bf8e",
+  "pilot_path": "results/pilot-v1",
+  "statement": "Development pilot passed validation; protocol frozen before final evaluation."
+}

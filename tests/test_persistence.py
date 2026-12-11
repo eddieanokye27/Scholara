@@ -273,6 +273,8 @@ def test_saves_allowlist_tutor_state_only(tmp_path):
 def test_v1_metadata_migration_is_explicit_and_does_not_invent_content(tmp_path):
     path, document = valid_document(tmp_path)
     document["schema_version"] = 1
+    del document["config"]["starting_target"]
+    del document["config"]["auto_advance"]
     old_fields = ("identifier", "concept", "prompt")
     document["config"]["bank"] = [
         {key: question[key] for key in old_fields} for question in document["config"]["bank"]
@@ -290,7 +292,55 @@ def test_v1_metadata_migration_is_explicit_and_does_not_invent_content(tmp_path)
     restored.resume()
     restored.submit_answer(restored.pending.question.identifier, True)
     save_session(restored, path)
-    assert json.loads(path.read_text())["schema_version"] == 2
+    assert json.loads(path.read_text())["schema_version"] == 3
+
+
+def test_v2_save_migrates_without_enabling_auto_advance(tmp_path):
+    path, document = valid_document(tmp_path)
+    document["schema_version"] = 2
+    del document["config"]["starting_target"]
+    del document["config"]["auto_advance"]
+    path.write_text(json.dumps(document))
+    restored = load_session(path)
+    assert restored.auto_advance is False
+    assert restored.starting_target == restored.target == "joint_probability"
+
+
+def test_auto_advance_round_trip_after_goal_transition(tmp_path):
+    graph = PrerequisiteGraph(
+        concepts=("events", "joint_probability"), edges=(("events", "joint_probability"),),
+    )
+    bank = QuestionBank(tuple(
+        Question(f"synthetic-{concept}-{index}", concept, "Synthetic prompt")
+        for concept in graph.concepts for index in range(4)
+    ))
+    session = start_session("events", bank, graph=graph, auto_advance=True)
+    for _ in range(3):
+        answer(session, True)
+    assert session.target == "joint_probability"
+    session.next_question()
+    path = tmp_path / "progress.json"
+    save_session(session, path)
+    restored = load_session(path)
+    assert_same(session, restored)
+    assert restored.pending.question.concept == "joint_probability"
+
+
+def test_auto_advance_round_trip_after_branch_fallback(tmp_path):
+    graph = PrerequisiteGraph()
+    bank = QuestionBank(tuple(
+        Question(f"synthetic-{concept}-{index}", concept, "Synthetic prompt")
+        for concept in graph.concepts for index in range(4)
+    ))
+    session = start_session("bayes_theorem", bank, graph=graph, auto_advance=True)
+    while session.target == "bayes_theorem":
+        answer(session, True)
+    assert session.target == "independence"
+    answer(session, True)  # New topic's diagnostic.
+    session.next_question()  # Its first practice selection.
+    path = tmp_path / "branch.json"
+    save_session(session, path)
+    assert_same(session, load_session(path))
 
 
 def test_v2_multiple_choice_content_round_trip_and_download_text(tmp_path):

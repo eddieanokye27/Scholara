@@ -221,3 +221,75 @@ def test_session_rejects_invalid_configuration_and_bank_ids():
         QuestionBank((bank.questions[0], bank.questions[0]))
     with pytest.raises(ValueError, match="unknown concept"):
         Question("bad", "unknown", "Synthetic prompt")
+
+
+def test_auto_advance_keeps_estimates_and_chooses_eligible_child():
+    graph = PrerequisiteGraph(
+        concepts=("events", "joint_probability", "conditional_probability"),
+        edges=(("events", "joint_probability"), ("events", "conditional_probability"),
+               ("joint_probability", "conditional_probability")),
+    )
+    session = start_session("events", synthetic_bank(graph.concepts), graph=graph, auto_advance=True)
+    for _ in range(3):
+        question = session.next_question().question
+        session.submit_answer(question.identifier, True)
+    assert session.target == "joint_probability"
+    assert session.status is SessionStatus.ACTIVE
+    assert session.mastery["events"] >= session.threshold
+    assert session.question_count == 3
+    assert session.next_question().question.concept == "joint_probability"
+    assert session.next_question().explanation.phase == "diagnostic"
+    for _ in range(3):
+        question = session.next_question().question
+        session.submit_answer(question.identifier, True)
+    assert session.target == "conditional_probability"
+    assert session.question_count == 6
+    assert session.required_order == graph.required_order("conditional_probability")
+
+
+def test_auto_advance_returns_to_another_branch_when_child_is_blocked():
+    graph = PrerequisiteGraph()
+    session = start_session("bayes_theorem", synthetic_bank(graph.concepts), graph=graph, auto_advance=True)
+    # Naive Bayes is a child, but its other parent is not yet mastered.
+    while session.target == "bayes_theorem" and session.status is SessionStatus.ACTIVE:
+        question = session.next_question().question
+        session.submit_answer(question.identifier, True)
+    assert session.target == "independence"
+    assert session.mastery["bayes_theorem"] >= session.threshold
+    assert session.next_question().question.concept == "independence"
+    diagnostic = session.next_question()
+    session.submit_answer(diagnostic.question.identifier, True)
+    practice = session.next_question()
+    assert practice.question.concept == "independence"
+    assert practice.explanation.phase == "practice"
+
+
+def test_auto_advance_respects_budget_and_manual_sessions():
+    graph = PrerequisiteGraph(
+        concepts=("events", "joint_probability"), edges=(("events", "joint_probability"),),
+    )
+    bank = synthetic_bank(graph.concepts)
+    manual = start_session("events", bank, graph=graph)
+    limited = start_session("events", bank, graph=graph, auto_advance=True, question_budget=3)
+    for session in (manual, limited):
+        for _ in range(3):
+            question = session.next_question().question
+            session.submit_answer(question.identifier, True)
+        assert session.status is SessionStatus.COMPLETED
+        assert session.target == "events"
+    manual.enable_auto_advance()
+    assert manual.target == "joint_probability"
+    assert manual.status is SessionStatus.ACTIVE
+
+
+def test_auto_advance_completes_after_last_topic():
+    graph = PrerequisiteGraph(
+        concepts=("events", "joint_probability"), edges=(("events", "joint_probability"),),
+    )
+    session = start_session("events", synthetic_bank(graph.concepts), graph=graph, auto_advance=True)
+    for _ in range(6):
+        selection = session.next_question()
+        session.submit_answer(selection.question.identifier, True)
+    assert session.status is SessionStatus.COMPLETED
+    assert session.required_concepts == frozenset(graph.concepts)
+    assert session.next_question() is None

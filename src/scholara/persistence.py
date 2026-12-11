@@ -15,7 +15,7 @@ from scholara.questions import Question, QuestionBank
 from scholara.session import PracticeSession, SessionStatus, start_session
 
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 class SessionFormatError(ValueError):
@@ -40,6 +40,8 @@ def _document(session: PracticeSession) -> dict:
         "schema_version": SCHEMA_VERSION,
         "config": {
             "target": session.target,
+            "starting_target": session.starting_target,
+            "auto_advance": session.auto_advance,
             "policy": session.policy.value,
             "graph": asdict(session.graph),
             "parameters": asdict(session.parameters),
@@ -101,12 +103,14 @@ def _restore(document) -> PracticeSession:
     try:
         _object(document, ("schema_version", "config", "state"), "save")
         version = document["schema_version"]
-        if type(version) is not int or version not in (1, SCHEMA_VERSION):
+        if type(version) is not int or version not in (1, 2, SCHEMA_VERSION):
             raise SessionFormatError(f"unsupported schema_version: {version!r}")
         if version == 1:
             document = _migrate_v1(document)
+        if version in (1, 2):
+            document = _migrate_v2(document)
         config = _object(document["config"], (
-            "target", "policy", "graph", "parameters", "threshold", "question_budget", "bank",
+            "target", "starting_target", "auto_advance", "policy", "graph", "parameters", "threshold", "question_budget", "bank",
         ), "config")
         graph_data = _object(config["graph"], ("concepts", "edges"), "config.graph")
         concepts = _strings(graph_data["concepts"], "config.graph.concepts")
@@ -127,8 +131,9 @@ def _restore(document) -> PracticeSession:
             for question in config["bank"]
         ))
         session = start_session(
-            config["target"], bank, Policy(config["policy"]), graph,
+            config["starting_target"], bank, Policy(config["policy"]), graph,
             BKTParameters(**parameters), config["threshold"], config["question_budget"],
+            config["auto_advance"],
         )
         state = _object(document["state"], _document(session)["state"].keys(), "state")
         if type(state["answer_history"]) is not list or len(state["answer_history"]) > session.question_budget:
@@ -180,6 +185,15 @@ def _migrate_v1(document):
     pending = document["state"]["pending"]
     if pending is not None:
         extend(pending["question"])
+    document["schema_version"] = 2
+    return document
+
+
+def _migrate_v2(document):
+    """Legacy saves keep their selected goal and original stopping behavior."""
+    document = deepcopy(document)
+    document["config"]["starting_target"] = document["config"]["target"]
+    document["config"]["auto_advance"] = False
     document["schema_version"] = SCHEMA_VERSION
     return document
 

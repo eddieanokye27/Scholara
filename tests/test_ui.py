@@ -204,7 +204,7 @@ def test_start_action_uses_selected_target_without_claiming_fixture_review(monke
     app = new_app()
     app.sidebar.selectbox[0].select("bayes_theorem").run()
     click(app, "Start practice")
-    factory.assert_called_once_with("bayes_theorem", bank)
+    factory.assert_called_once_with("bayes_theorem", bank, auto_advance=True)
     assert app.session_state["practice"].session is created
     assert any("SYNTHETIC" in item.value for item in app.warning)
     app.sidebar.selectbox[0].select("events").run()
@@ -220,3 +220,20 @@ def test_fixed_lecture_viewer_renders_component_and_missing_file_state(tmp_path,
     monkeypatch.setattr(ui, "LECTURE_PATH", tmp_path / "missing.pdf")
     app = new_app()
     assert any("lecture PDF is missing" in item.value for item in app.warning)
+
+
+def test_reviewed_practice_moves_to_child_without_new_goal():
+    app = new_app()
+    click(app, "Start practice")
+    session = app.session_state["practice"].session
+    assert session.auto_advance
+    for index in range(3):
+        submit(app, session.pending.question.correct_index)
+        if index < 2:
+            click(app, "Continue")
+    assert session.target == "joint_probability"
+    assert session.status is SessionStatus.ACTIVE
+    assert any("selected Joint probability" in item.value for item in app.info)
+    click(app, "Continue")
+    assert session.pending.question.concept == "joint_probability"
+    assert session.pending.explanation.phase == "diagnostic"

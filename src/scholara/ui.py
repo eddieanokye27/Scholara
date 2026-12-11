@@ -26,6 +26,8 @@ def _go(page):
 
 
 def _install(session, *, restored=False):
+    if session.bank.questions and all(q.review_status == "reviewed" for q in session.bank.questions):
+        session.enable_auto_advance()
     if restored and session.status is SessionStatus.ACTIVE:
         session.pause()
     st.session_state.view = "Practice"
@@ -124,7 +126,10 @@ def _session_context(session):
 def _practice(controller):
     session = controller.session
     st.title("Practice")
-    st.caption(f"Goal · {label(session.target)}")
+    if session.auto_advance:
+        st.caption(f"Current topic · {label(session.target)} · Advances automatically at {session.threshold:.0%} estimated mastery")
+    else:
+        st.caption(f"Goal · {label(session.target)}")
     if not controller.playable:
         st.warning("This save contains metadata or unreviewed content. Version 1 saves have no multiple-choice answer keys. You can still inspect or export the saved progress.")
         return
@@ -142,6 +147,8 @@ def _practice(controller):
                 st.markdown(f"**Correct answer**　{question.choices[question.correct_index]}")
                 st.write(question.explanation)
                 st.metric("Updated mastery estimate", f"{record.updated_mastery:.1%}")
+                if controller.advanced_to:
+                    st.info(f"Scholara selected {label(controller.advanced_to)} as your next topic using the prerequisite map.")
                 if st.button("Continue", type="primary", key="feedback_continue",
                              icon=":material/arrow_forward:", disabled=session.status is SessionStatus.PAUSED):
                     controller.continue_practice()
@@ -220,7 +227,7 @@ def _dashboard(controller, graph, target, bank, ready):
             st.caption(f"{diagnostics} diagnostic question{'s' if diagnostics != 1 else ''} in this goal")
             if st.button("Start practice", key="primary_action", type="primary", disabled=not ready,
                          icon=":material/arrow_forward:", icon_position="right"):
-                _install(start_session(target, bank))
+                _install(start_session(target, bank, auto_advance=True))
                 st.rerun()
         else:
             if active and controller.feedback:
@@ -271,12 +278,14 @@ def main():
         st.subheader("Practice goal")
         if controller:
             st.write(label(controller.session.target))
+            if controller.session.auto_advance:
+                st.caption("Scholara moves to an eligible next topic when this one reaches the mastery threshold.")
             with st.expander("Start a new goal"):
                 target = st.selectbox("Target concept", CONCEPT_IDS, format_func=label)
                 st.caption("A new goal starts fresh. Save your current session to keep it.")
                 replace = st.checkbox("Replace current session")
                 if st.button("Start practice", disabled=not ready or not replace):
-                    _install(start_session(target, bank))
+                    _install(start_session(target, bank, auto_advance=True))
                     st.rerun()
         else:
             target = st.selectbox("Target concept", CONCEPT_IDS, format_func=label)
@@ -304,12 +313,12 @@ def main():
                      "After diagnostics, the tutor chooses practice questions using your estimates.")
             if st.button("Start practice", key="primary_action", type="primary", disabled=not ready,
                          icon=":material/arrow_forward:", icon_position="right"):
-                _install(start_session(target, bank))
+                _install(start_session(target, bank, auto_advance=True))
                 st.rerun()
     else:
         _dashboard(controller, graph, target, bank, ready)
     if graph.concepts == CONCEPT_IDS and set(graph.edges) == set(FROZEN_EDGES):
-        st.caption(f"Frozen prerequisite model · {GRAPH_VERSION}. These instructional dependencies have not been empirically validated.")
+        st.caption(f"Frozen prerequisite model · {GRAPH_VERSION}")
     else:
         st.caption("Custom or legacy prerequisite model · Showing the relationships embedded in this save.")
 
