@@ -1,59 +1,85 @@
-# AI-drafted question bank: user review recorded
+# Scholara: Explainable Adaptive Practice
 
-The user requested this one-off draft after the interface milestone. `data/question_bank.json` contains 32 AI-drafted multiple-choice questions, four per proposal concept. The user then stated: “i reviewed the bank and it looks good to me”. Based on that confirmation, its status is now **reviewed**, and `reviewed_by` identifies **Project owner (review confirmed in chat)**. No personal name was supplied, so none has been inferred. The AI-drafted origin remains documented. The app's reviewed-content gate is satisfied without changing its rules.
+Scholara is a local adaptive practice app for a prepared probability lecture. It estimates mastery of individual concepts, uses a prerequisite map to select what to practise, explains its selections, and saves progress. 
 
-This records the project owner's approval of the question bank. It does not claim independent expert validation, calibrated difficulty, a review of the tutor prerequisite graph, or completion of a more detailed audit than the user described. The source notes and limitations below remain available for future refinement.
+This project demonstrates **Bayesian Knowledge Tracing (BKT)** combined with **prerequisite-aware planning**, comparing its effectiveness against baseline policies in a controlled simulation.
 
-The source is the local `L9 - Bayesian Networks.pdf`, COMP 3106 lecture slides credited on PDF page 1 to Zinovi Rabinovich, based on the AIMA slide pack and prior presentations. References below use **one-based physical PDF pages**, not any inconsistent printed slide numbers. The file contains 41 PDF pages.
+---
 
-## Coverage and source mapping
+## Table of Contents
+1. [The Problem & Objectives](#the-problem--objectives)
+2. [Key Features](#key-features)
+3. [How It Works (Methods)](#how-it-works-methods)
+4. [Experimental Design](#experimental-design)
+5. [Installation & Usage](#installation--usage)
+6. [Project Structure](#project-structure)
+7. [Results & Limitations](#results--limitations)
+8. [References & Documentation](#references--documentation)
 
-| Question IDs | Coverage | PDF references and limitations |
-| --- | --- | --- |
-| `events-01`–`events-02` | Events as outcome sets; disjoint values of one variable | Page 10 supplies eatery categories. Event sets/mutual exclusivity are prerequisite refreshers rather than explicitly taught slide topics. |
-| `events-03`–`events-04` | Complements within exhaustive domains and conditional tables | Page 10 supplies the two Travel values; page 34 explicitly gives Boolean complements. |
-| `joint_probability-01`–`joint_probability-02` | Joint versus conditional probability; multiplication rule | Pages 12–13. |
-| `joint_probability-03` | Marginalize a joint table | Page 9 and pages 19–24. |
-| `joint_probability-04` | Three-variable chain rule without conditional-independence assumptions | Pages 6 and 13. |
-| `conditional_probability-01`–`conditional_probability-03` | Evidence/query distinction, ratio, reverse conditioning | Pages 11, 19, and 4 respectively. |
-| `conditional_probability-04` | Zero-probability evidence boundary | Prerequisite extension of the denominator on pages 4 and 19; not explicitly taught in these slides. |
-| `independence-01`–`independence-04` | Product criterion, numerical test, distinction from exclusivity, effect of conditioning | Supplementary prerequisite refreshers. Pages 6 and 12 motivate factorization; pages 36–39 discuss dependent variables. Ordinary independence is not a standalone topic in this lecture. |
-| `total_probability-01`–`total_probability-03` | Weighted evidence sums under a partition | Page 4. Item 03 uses the actual lunch-example values on pages 3–4. |
-| `total_probability-04` | Total probability while retaining evidence | Page 9. |
-| `bayes_theorem-01`–`bayes_theorem-04` | Bayes formula, full evidence denominator, base rates, normalization | Pages 4 and 6. |
-| `conditional_independence-01`–`conditional_independence-03` | Conditional invariance, factorization, failure of the assumption | Pages 6, 9, and 14. |
-| `conditional_independence-04` | Conditional independence in a three-node common-cause network | Pages 10–14. |
-| `naive_bayes-01`–`naive_bayes-04` | Full conditional feature factorization, class scores, posterior normalization, argmax | Pages 6–8. |
+---
 
-Prompts and explanations are drafted for this bank, not copied as lecture exercises. Most numerical exercises use original illustrative probabilities. The two-category and three-category scenarios are self-contained, with positive evidence wherever a posterior is requested. The conditional-zero question explicitly asks about the ordinary discrete ratio definition. Item `joint_probability-03` uses the same joint slice implied by the lecture values used in `total_probability-03`; the reviewer should consider whether this overlap is desirable.
+## The Problem & Objectives
+A fixed-order quiz gives everyone the same path. It may spend time on familiar material or ask about an advanced topic while a prerequisite is weak. Furthermore, raw accuracy cannot distinguish a correct guess from true understanding, or an incorrect slip from a lack of understanding.
 
-## Scientific assumptions requiring attention
+**Scholara addresses this by:**
+*   Building a probabilistic learner model (BKT) to track the probability of mastery.
+*   Making prerequisite-aware question selection understandable to the learner.
+*   Comparing it against fixed-order and weakest-first selection policies.
+*   Assessing both efficiency and false declarations of mastery (premature completion).
 
-- This lecture concentrates on Bayesian networks and inference and assumes some of the proposal's eight prerequisite concepts. The project owner approved the current bank, including its prerequisite refreshers. Assumed background is still not explicitly taught slide content; supplementary notes may help a future demonstration.
-- The Bayesian-network edges in the questions concern dependence among random variables. They are not the tutor's prerequisite edges between concepts. A subsequent Codex modeling review froze the tutor graph as prerequisites-v1 with the same 11 edges; see [the rationale](prerequisite-model.md). This is content-based justification rather than empirical validation.
-- The first item for each concept is conceptual and will be its diagnostic under current bank ordering. Later items include computations and applications. The user approved the bank, but difficulty has not been calibrated or independently evaluated.
-- Naïve Bayes questions assume full conditional factorization of the observed features given each class. No smoothing or parameter estimation is assessed. Numerical questions state their needed assumptions locally.
-- Each item has four choices, with eight keyed answers in each position across the bank. Choices stay fixed; the app does not shuffle them. Four items per concept may still exhaust before the mastery estimate reaches 0.90. The existing exhaustion rule is unchanged.
-- Automated checks confirm structure, coverage, grading consistency, and exact arithmetic for numerical keys. They do not establish that every distractor is pedagogically suitable or constitute manual review or experimental evidence.
+*Note: This project does not invent BKT; its contribution is the controlled comparison of selection policies and the explainability of the tutor's decisions.*
 
-## Review record and remaining checks
+---
 
-- [x] Project owner reported reviewing the bank and approved it in chat.
-- [x] Recorded reviewer identity as the project owner and changed status to reviewed; no question text or answer key changed in this step.
-- [ ] Calibrate difficulty and assess finite-bank exhaustion in demonstrations; user approval is not a measured calibration result.
-- [x] Codex completed a separate source-based modeling review and froze prerequisites-v1 on 2026-12-09 at the project owner's request. This is not empirical validation or an additional human review.
+## Key Features
+*   **Bayesian Knowledge Tracing:** Tracks a probability estimate for each concept, accounting for guesses, slips, and learning.
+*   **Prerequisite Graph:** A directed acyclic graph (DAG) ensures foundational concepts are practised before dependent ones.
+*   **Adaptive Selection Policy:** Selects the weakest *eligible* concept (where all prerequisites are ≥ 0.90 mastery).
+*   **Explainable AI:** The interface shows "Why this question?" panels, explaining the agent's selections based on current estimates and prerequisite relationships.
+*   **Session Persistence:** Save and resume progress via local JSON files.
+*   **Streamlit Interface:** A lightweight local UI for practising the prepared probability lecture.
 
-## Answer key for reviewer convenience
+---
 
-Within each row, letters correspond to items 01, 02, 03, and 04. A/B/C/D correspond to indices 0/1/2/3 in JSON.
+## How It Works (Methods)
 
-| Concept | 01 | 02 | 03 | 04 |
-| --- | --- | --- | --- | --- |
-| events | B | D | A | C |
-| joint_probability | C | A | D | B |
-| conditional_probability | D | B | C | A |
-| independence | A | C | B | D |
-| total_probability | B | A | D | C |
-| bayes_theorem | C | D | A | B |
-| conditional_independence | A | B | D | C |
-| naive_bayes | D | C | B | A |
+### 1. Bayesian Knowledge Tracing (BKT)
+For each concept, Scholara tracks the probability that the learner has mastered it. True mastery cannot be directly observed; the tutor only sees answers. 
+*   **Parameters:** Initial mastery (0.30), guess (0.25), slip (0.10), learning (0.15), no forgetting.
+*   **Update Rule:** After an answer, Bayes' rule calculates the observation posterior, followed by a learning adjustment. This updated mastery becomes the prior for the next question.
+
+### 2. The Prerequisite Graph
+The graph defines the teaching order. An arrow `A → B` means Scholara treats A as a direct instructional prerequisite for practising B. 
+*   **Frozen Model (prerequisites-v1):** Contains 8 concepts and 11 edges (e.g., `conditional_probability → bayes_theorem`).
+*   **Traversal:** Backward breadth-first search finds all prerequisites for a target, and topological sorting establishes the order.
+
+### 3. Selection Policies
+The app uses a **prerequisite-aware policy**. After one diagnostic question per required concept:
+1.  It considers concepts with estimates below 0.90.
+2.  A concept is eligible only if **all its direct prerequisites** have estimates ≥ 0.90.
+3.  It chooses the eligible concept with the **lowest** estimate (ties follow a fixed concept order).
+
+*The simulator also implements two baselines for comparison: **Fixed-order** (first below-threshold in topological order) and **Weakest-first** (lowest estimate without checking prerequisites).*
+
+---
+
+## Experimental Design
+Because the app uses assumed parameters, a simulator was built to evaluate policy performance under controlled conditions.
+*   **Simulated Students:** Hidden binary mastery state (yes/no) that the tutor cannot see. Initialized at 0.30 only if true prerequisites are mastered.
+*   **Response & Learning:** Answers correctly 90% of the time if mastered, 25% if unmastered. Learning occurs with probability 0.15, reduced by a penalty factor `r` (0.25, 0.50, 1.00) if true prerequisites are unmastered.
+*   **Final Evaluation:** 200 simulated students × 3 prerequisite-effect settings (`r`) × 3 policies = **1,800 sessions**.
+*   **Uncertainty:** 2,000 paired bootstrap resamples to quantify sampling uncertainty.
+
+---
+
+## Installation & Usage
+
+### Prerequisites
+*   Python 3.9+
+*   Streamlit
+
+### Setup
+1. Clone the repository:
+   ```bash
+   git clone <your-repo-url>
+   cd Scholara
