@@ -9,7 +9,7 @@ from scholara.questions import Question, QuestionBank
 
 LECTURE_FILENAME = "L9 - Bayesian Networks.pdf"
 
-
+# Ensure content uniqeness
 def _unique(pairs):
     result = {}
     for key, value in pairs:
@@ -18,7 +18,7 @@ def _unique(pairs):
         result[key] = value
     return result
 
-
+# load the questions from lecture pdf
 def load_question_bank(path: str | Path) -> QuestionBank:
     """Validate supplied content. A reviewed bank must contain four items per concept."""
     data = json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=_unique)

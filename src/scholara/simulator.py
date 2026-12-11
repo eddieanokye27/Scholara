@@ -81,7 +81,7 @@ class SimulatorStep:
 
 
 class SimulatedStudent:
-    """Own hidden state; expose only a boolean answer through respond()."""
+    """Own hidden state; expose only a boolean answer through respond() so as not to 'hack' the answer."""
 
     def __init__(self, scenario: StudentScenario, r: float = 0.50) -> None:
         if not isinstance(scenario, StudentScenario):
@@ -103,6 +103,7 @@ class SimulatedStudent:
 
     @property
     def trace(self) -> tuple[SimulatorStep, ...]:
+        """Ensures we can record the trace of Sim steps"""
         return tuple(self._trace)
 
     def respond(self, concept: str) -> bool:
