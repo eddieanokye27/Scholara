@@ -8,7 +8,7 @@ def main() -> None:
     print("SYNTHETIC DEVELOPMENT DEMONSTRATION — not final experiment results")
     print("Frozen prerequisites-v1 graph; synthetic opportunities. Target: naive_bayes; r=0.50")
     scenario = StudentScenario(seed=20261125)
-    for policy in Policy:
+    for policy in (Policy.FIXED_ORDER, Policy.WEAKEST_FIRST, Policy.PREREQUISITE_AWARE):
         result = run_simulation(scenario, "naive_bayes", policy, r=0.50)
         session = result.session
         print(f"\n{policy.value}: {session.status.value}, {session.question_count} answers")

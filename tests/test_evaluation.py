@@ -15,7 +15,7 @@ def records():
     rows = []
     for seed in (1, 2):
         for r in (.25, .5, 1.):
-            for p in Policy:
+            for p in ev.V1_POLICIES:
                 completed = seed == 1
                 rows.append(dict(seed=seed, target="naive_bayes", policy=p.value, r=r,
                                  status="completed" if completed else "budget_exhausted",

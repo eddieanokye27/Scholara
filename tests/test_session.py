@@ -175,6 +175,7 @@ def test_diagnostics_ignore_prerequisite_eligibility():
 
 @pytest.mark.parametrize("policy,expected", [
     (Policy.FIXED_ORDER, "events"),
+    (Policy.GOAL_FIRST, "bayes_theorem"),
     (Policy.WEAKEST_FIRST, "bayes_theorem"),
     (Policy.PREREQUISITE_AWARE, "events"),
 ])

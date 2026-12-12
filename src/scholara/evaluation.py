@@ -22,6 +22,7 @@ from scholara.simulator import StudentScenario, run_simulation
 
 ROOT = Path(__file__).resolve().parents[2]
 PROTOCOL_PATH = ROOT / "experiments" / "protocol-v1.json"
+V1_POLICIES = (Policy.FIXED_ORDER, Policy.WEAKEST_FIRST, Policy.PREREQUISITE_AWARE)
 METRICS = (
     "completion_rate", "mean_answers", "completed_mean_answers",
     "true_mastery_fraction", "premature_rate", "premature_given_completion",
@@ -45,7 +46,7 @@ def load_protocol():
     graph = json.loads(json.dumps(graph))
     if (protocol["graph"] != graph or protocol["graph_version"] != GRAPH_VERSION
             or protocol["bkt"] != asdict(BKTParameters())
-            or protocol["policies"] != [p.value for p in Policy]
+            or protocol["policies"] != [p.value for p in V1_POLICIES]
             or protocol["target"] != "naive_bayes"
             or protocol["threshold"] != .9 or protocol["question_budget"] != 100
             or protocol["r_values"] != [.25, .5, 1.]):
@@ -70,7 +71,7 @@ def result_record(seed, r, result):
     }
 
 
-def run_batch(seeds, r_values=(.25, .5, 1.)):
+def run_batch(seeds, r_values=(.25, .5, 1.), policies=V1_POLICIES):
     """Return evaluator records; each policy receives only existing tutor inputs."""
     seeds = list(seeds)
     if not seeds or len(seeds) != len(set(seeds)):
@@ -79,13 +80,13 @@ def run_batch(seeds, r_values=(.25, .5, 1.)):
     for seed in seeds:
         scenario = StudentScenario(seed)
         for r in r_values:
-            for policy in Policy:
+            for policy in policies:
                 result = run_simulation(scenario, "naive_bayes", policy, r=r)
                 rows.append(result_record(seed, r, result))
     return rows
 
 
-def validate_records(rows):
+def validate_records(rows, policies=V1_POLICIES):
     """Require a complete rectangular design and internally consistent outcomes."""
     fields = {"seed", "target", "policy", "r", "status", "answers", "required_count",
               "true_mastery_fraction", "completed", "premature"}
@@ -99,7 +100,7 @@ def validate_records(rows):
         if type(seed) is not int or seed < 0 or type(answers) is not int or not 8 <= answers <= 100:
             raise ValueError("Invalid seed or answer count")
         if (row["target"] != "naive_bayes" or type(row["required_count"]) is not int
-                or row["required_count"] != 8 or row["policy"] not in [p.value for p in Policy]
+                or row["required_count"] != 8 or row["policy"] not in [p.value for p in policies]
                 or type(row["r"]) not in (int, float) or row["r"] not in (.25, .5, 1.)):
             raise ValueError("Invalid experimental configuration")
         if type(fraction) not in (int, float) or not isfinite(fraction) or fraction not in [i / 8 for i in range(9)]:
@@ -117,7 +118,7 @@ def validate_records(rows):
             raise ValueError("Duplicate student/setting/policy result")
         keys.add(key)
     expected = {(seed, r, p.value) for seed in {row["seed"] for row in rows}
-                for r in (.25, .5, 1.) for p in Policy}
+                for r in (.25, .5, 1.) for p in policies}
     if keys != expected:
         raise ValueError("Missing paired student outcomes")
 
@@ -181,22 +182,22 @@ def paired_intervals(groups, *, seed, resamples):
     return results
 
 
-def analyze(rows, bootstrap):
-    validate_records(rows)
+def analyze(rows, bootstrap, policies=V1_POLICIES):
+    validate_records(rows, policies)
     summaries, comparisons = [], []
     for r in (.25, .5, 1.):
         groups = {p.value: sorted((row for row in rows if row["r"] == r and row["policy"] == p.value),
-                                 key=lambda row: row["seed"]) for p in Policy}
+                                 key=lambda row: row["seed"]) for p in policies}
         summaries.extend({"r": r, "policy": p, **metrics(group)} for p, group in groups.items())
         comparisons.extend({"r": r, **comparison} for comparison in paired_intervals(
             groups, seed=bootstrap["seed"], resamples=bootstrap["resamples"]))
     return summaries, comparisons
 
 
-def trace_examples(rows):
+def trace_examples(rows, policies=V1_POLICIES):
     examples = []
     for r in (.25, .5, 1.):
-        for policy in Policy:
+        for policy in policies:
             group = sorted((row for row in rows if row["r"] == r and row["policy"] == policy.value),
                            key=lambda row: row["seed"])
             categories = {
@@ -220,9 +221,9 @@ def trace_examples(rows):
     return examples
 
 
-def source_manifest():
+def source_manifest(protocol_path=PROTOCOL_PATH):
     files = sorted((ROOT / "src" / "scholara").glob("*.py"))
-    files += [ROOT / "pyproject.toml", ROOT / "data" / "prerequisite_graph_v1.json", PROTOCOL_PATH]
+    files += [ROOT / "pyproject.toml", ROOT / "data" / "prerequisite_graph_v1.json", protocol_path]
     try:
         revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
         dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True))
@@ -272,8 +273,8 @@ def report(phase, summaries, comparisons):
     return "\n".join(lines)
 
 
-def export_analysis(directory, phase, rows, protocol):
-    summaries, comparisons = analyze(rows, protocol["bootstrap"])
+def export_analysis(directory, phase, rows, protocol, policies=V1_POLICIES):
+    summaries, comparisons = analyze(rows, protocol["bootstrap"], policies)
     write_json(directory / "summary.json", summaries)
     write_json(directory / "comparisons.json", comparisons)
     write_csv(directory / "summary.csv", summaries)

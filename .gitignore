@@ -1,0 +1,14 @@
+# Codex agent instructions and local files
+[Aa][Gg][Ee][Nn][Tt][Ss].[Mm][Dd]
+[Cc][Oo][Dd][Ee][Xx]*
+.[Cc][Oo][Dd][Ee][Xx]*
+.agents/
+
+.venv/
+.DS_Store
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.claude/
+sessions/

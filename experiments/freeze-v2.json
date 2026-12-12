@@ -1,0 +1,31 @@
+{
+  "protocol_sha256": "34131e56a7f3a8718bc852acee54641e4a25a6cc6493289bbacafc9ab9c46241",
+  "source_sha256": {
+    "src/scholara/__init__.py": "9439988bdf3f166489947656ad874c493099654ff6856f24b46baf32adc8a164",
+    "src/scholara/bkt.py": "828f9a54ff898416d08bc635e8b63350453a051296ce4020451faaad388a5966",
+    "src/scholara/content.py": "954c370f4240967f649613a18f76b7edb243478ede8586f10e93a28d66343985",
+    "src/scholara/dashboard.py": "0a619f8b60e34d1f5ce181a9231c3fb7db3848f1cec5d2ed5e6ed560b6b1f8d0",
+    "src/scholara/evaluation.py": "c87ba0adc61559cef0bde3cc3e29e0ae901ca85198ef918660322a865947d193",
+    "src/scholara/evaluation_v2.py": "e5d9a398b6cebda0644554cb5f90f7d8cc7ebd7844e832c3942ee46bbde23736",
+    "src/scholara/example.py": "b54bd3b7b64377bf44e9dc8df3eac97a5c00381fee82ce9235928baf63a17679",
+    "src/scholara/graph.py": "ed468778d12b09f692434c1743e35d0b0d47e65bb725ae0fec17cac81a241849",
+    "src/scholara/persistence.py": "e1c8ba3abfb53c31c7b17a2873a89aa182111c9a8e607be32db5fe115dd73cd1",
+    "src/scholara/persistence_example.py": "4476c14314c177c19748723848d0a08db7dce10edd4f9043027f93dc467dc3b0",
+    "src/scholara/policies.py": "df1c3de6e58bbdb907b74500fbf7018c9668659f78e403de24ec8dc3d66efe1c",
+    "src/scholara/practice.py": "f0d51cd9eb82876a3ff84fa9e5925fcc16725bc5ef330c267bc81596bb75990d",
+    "src/scholara/questions.py": "bf85548e3e3ab4f0378f77eb6bc7ef438856ed8aa3199a7f44718b62751456ff",
+    "src/scholara/session.py": "8b9b7fb6a03440630132aa567d9bf3f0f9d3be5a966c874db34bd13128b5bf15",
+    "src/scholara/session_example.py": "91a9b5ff5fd50f156852c1f5ef2b60a06a56d815d2942a7e06ed1e3cd9e49448",
+    "src/scholara/simulation_example.py": "5ee8a649ef2b65d889a5ba9f9de8db3e084d35d9b3a87240dd4dffa3912df7fe",
+    "src/scholara/simulator.py": "8768defd01d20f1cac02317861cef5d1b0137fc3e7796aa8aa76f1363f0920ee",
+    "src/scholara/ui.py": "6906917f93e90d5f5567cb9208b0b64dd58d9dc33a0f0b0ebf36bb5eb84504c0",
+    "src/scholara/visualization_data.py": "5144d3a73000eaf90e64f0f2b82621e65bd7643b36c4ec81b0d039e1e98449ee",
+    "src/scholara/visualizations.py": "e2e9201e9a719f5be2c771a988d49dbc7d2e96d8ab08792f99ee804e4a8f3e4e",
+    "pyproject.toml": "47aeb833249a918fc3e1731e8428a4fd2885fb27fd50a579baf9959bf9202b6a",
+    "data/prerequisite_graph_v1.json": "95b8a439c5f2508f6e335fd23358b8c3df3e0b91b1b55434dab3fa8c6403e725",
+    "experiments/protocol-v2.json": "34131e56a7f3a8718bc852acee54641e4a25a6cc6493289bbacafc9ab9c46241"
+  },
+  "pilot_manifest_sha256": "3d0700bf040786884ddda4cfd9e59e38ce62de8be194c1fe9c16cb4f41400f3b",
+  "pilot_path": "results/pilot-v2",
+  "analysis_status": "exploratory_post_v1"
+}

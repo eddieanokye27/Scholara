@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Scholara Project Report</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="report.css" />
+  <!--[if lt IE 9]>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv-printshiv.min.js"></script>
+  <![endif]-->
+</head>
+<body>
+<div class="coverpage">
+<div class="cover-meta">
+COMP 3106<br>Project Report · 11 December 2026
+</div>
+<div class="cover-main">
+<div class="cover-eyebrow">
+Research project report
+</div>
+<h1>
+Scholara: Explainable Adaptive Practice Through Bayesian Knowledge Tracing and Prerequisite-Aware Planning
+</h1>
+<p>
+A controlled study of question selection, simulated learning, and false mastery declarations
+</p>
+</div>
+<div class="cover-bottom">
+<h2>
+Group members
+</h2>
+<table class="roster">
+<tr>
+<th>
+Member
+</th>
+<th>
+Student number
+</th>
+</tr>
+<tr>
+<td>
+Daniel Miller
+</td>
+<td>
+101337610
+</td>
+</tr>
+<tr>
+<td>
+Eddie Anokye
+</td>
+<td>
+101220561
+</td>
+</tr>
+<tr>
+<td>
+Mohamed Bouslama
+</td>
+<td>
+101317196
+</td>
+</tr>
+</table>
+<h2>
+Statement of contributions
+</h2>
+<p>
+All three members made significant and approximately equal contributions to every aspect of the project: formulation, literature review, concept and question-bank design, BKT and policy implementation, interface and persistence, simulation, testing, evaluation, interpretation, and writing. We worked collaboratively in person, primarily at one computer in the library. A division by independently owned modules would misrepresent that shared work.
+</p>
+</div>
+</div>
+<div class="frontpage">
+<h2>
+Abstract
+</h2>
+<p>
+Scholara combines per-concept Bayesian knowledge tracing with a manually specified prerequisite graph to choose and explain practice questions. We compared prerequisite-aware selection with fixed-order and weakest-first policies in a frozen, paired simulation of 200 students at each of three prerequisite-learning settings. Under the strongest prerequisite penalty, prerequisite aware completed 167 of 200 sessions versus 74 for weakest first, with higher final hidden mastery; fixed order matched prerequisite aware on completion and answer count. Yet 64 of 167 prerequisite-aware completions were premature because at least one required hidden concept remained unmastered. The application demonstrates reviewed practice content and saved progress, while the experiment uses separate synthetic opportunities. These results characterize the stated simulator and graph, not learning gains in people.
+</p>
+<h2>
+Table of contents
+</h2>
+<div class="toc">
+<div>
+<span>1. Introduction</span><span>3</span>
+</div>
+<div class="toc-sub">
+<span>Background and motivation · Related work · Objectives</span><span>3</span>
+</div>
+<div>
+<span>2. Methods</span><span>3</span>
+</div>
+<div class="toc-sub">
+<span>Environment · BKT · Policies · Simulation and validation</span><span>3–5</span>
+</div>
+<div>
+<span>3. Results</span><span>5</span>
+</div>
+<div class="toc-sub">
+<span>Quantitative results · Reliability · Qualitative traces</span><span>5–7</span>
+</div>
+<div>
+<span>4. Discussion</span><span>7</span>
+</div>
+<div>
+<span>5. Conclusion</span><span>8</span>
+</div>
+<div>
+<span>6. References</span><span>8</span>
+</div>
+<div>
+<span>7. Implementation link</span><span>8</span>
+</div>
+</div>
+</div>
+<h2 id="introduction">1. Introduction</h2>
+<h3 id="background-and-motivation">1.1 Background and motivation</h3>
+<p>A fixed quiz presents the same sequence to students with different preparation. In a probability lecture, a student who struggles with Naïve Bayes may need practice with Bayes’ theorem or conditional independence first. An adaptive tutor must infer what the student knows from uncertain answers, decide which concept to practise, and explain its choice. A correct answer can reflect a guess; an incorrect answer can reflect a slip. Thus raw accuracy is an inadequate state estimate.</p>
+<h3 id="related-prior-work">1.2 Related prior work</h3>
+<p>Corbett and Anderson’s knowledge tracing model estimates changing latent skill mastery from observed performance and uses those estimates for individualized practice [1]. Scholara adopts the interpretable binary-state BKT form, including guess, slip, and learning probabilities. Desmarais and Baker survey broader learner and skill models [2]; their account motivates stating exactly which observations and assumptions support a mastery estimate. Yudelson et al. show that student-specific BKT parameters can improve prediction [3], while Pardos and Heffernan model item difficulty explicitly [4]. Scholara has no human response logs from which to fit either refinement. Its shared, fixed parameters therefore define an experimental model, not calibrated student probabilities.</p>
+<p>Prerequisite structure is also a modeling choice. Brunskill studies estimating prerequisite relations from noisy observations [5], and Käser et al. use dynamic Bayesian networks to represent relationships among skills jointly [6]. Scholara instead keeps eight independent BKT estimates and places its manually documented graph in the <em>selection policy</em> and simulator. This separates a small, inspectable planning rule from the learner model, but means a prerequisite response supplies no direct Bayesian evidence about another concept. Deep knowledge tracing offers a more flexible sequence model [7], but would require data and reduce the direct interpretability useful for this scoped comparison. Unlike studies that learn a graph or fit a predictive model, this project asks how three fixed policies behave under the same declared graph and simulator.</p>
+<h3 id="objectives-and-contribution">1.3 Objectives and contribution</h3>
+<p>Scholara studies whether a prerequisite-aware question-selection rule improves practice outcomes under a specified model of learning. It combines Bayesian knowledge tracing (BKT) for eight concept-wise mastery estimates with a directed prerequisite graph and a goal-based selection policy. Its objectives were to (1) implement a transparent probabilistic learner model, (2) select questions using estimated prerequisite mastery, (3) compare that rule fairly with fixed-order and weakest-first policies, and (4) demonstrate feedback and saved progress in a small local application. The central evaluation question is: <strong>When does prerequisite-aware selection improve completion, answer use, and actual simulated mastery, and when can its mastery declarations be wrong?</strong></p>
+<p>The contribution is the controlled comparison and its treatment of false completion, rather than a new tracing algorithm. One prepared lecture and a human-approved, AI-drafted question bank support a demonstrable interface. A separate synthetic learner simulator makes policy comparisons reproducible; it cannot establish an effect on human learning.</p>
+<h2 id="methods">2. Methods</h2>
+<h3 id="task-environment-and-content">2.1 Task environment and content</h3>
+<p>The prepared input is a 41-page COMP 3106 lecture PDF on Bayesian networks and inference. The eight concepts are events, joint probability, conditional probability, independence, total probability, Bayes’ theorem, conditional independence, and Naïve Bayes. The target in the experiment is Naïve Bayes, for which all eight concepts are required. The frozen directed acyclic graph has 11 edges; <code>A → B</code> means the tutor requires estimated mastery of <code>A</code> before <em>practice</em> on <code>B</code>. This is a graph of instructional concepts, distinct from the Bayesian network of random variables in the lecture. Its direct-parent sets are: joint probability <code>{events}</code>; conditional probability <code>{events, joint probability}</code>; independence and total probability each <code>{conditional probability}</code>; Bayes’ theorem <code>{conditional probability, total probability}</code>; conditional independence <code>{conditional probability, independence}</code>; and Naïve Bayes <code>{Bayes' theorem, conditional independence}</code>. Backward breadth-first traversal finds a target’s ancestors, and topological sorting determines a stable diagnostic and fixed-policy order. The graph was reviewed against the lecture and bank, then frozen before final evaluation. It is a content-informed teaching assumption, not an empirically validated prerequisite map.</p>
+<p>The local demonstration bank contains 32 four-choice items, four per concept, with keyed answers and explanations. An AI assistant drafted them, and the project owner reported reviewing and approving the bank. Some prerequisite refreshers extend beyond topics explicitly taught in the lecture. The bank has no independent difficulty calibration. The Streamlit interface shows the selected question, the reason for its choice, feedback, and an estimated-mastery walkthrough; it saves tutor sessions as JSON. It does not expose simulator hidden mastery. Because four items per concept can run out, the finite-bank app can stop at question exhaustion. The experiment uses separate, repeatable <em>synthetic opportunities</em> with no question text; it never treats bank items as simulated student responses.</p>
+<h3 id="bayesian-learner-model">2.2 Bayesian learner model</h3>
+<p>For each concept, BKT holds <code>p = P(mastered)</code> before an answer. With guess probability <code>g</code>, slip probability <code>s</code>, and learning probability <code>T</code>, the observation posterior is</p>
+<div class="equation">
+q<sub>correct</sub> = p(1 − s) / [p(1 − s) + (1 − p)g],    q<sub>incorrect</sub> = ps / [ps + (1 − p)(1 − g)].
+</div>
+<p>The next-question estimate applies the learning transition <code>p_next = q + (1 − q)T</code>; there is no forgetting. Every concept starts at <code>p = 0.30</code>, with <code>g = 0.25</code>, <code>s = 0.10</code>, and <code>T = 0.15</code>. These values are fixed assumptions from the project specification, not fitted parameters. For example, a correct first answer updates <code>0.30</code> to observation posterior <code>0.607</code>, then to <code>0.666</code> after the learning adjustment. An incorrect first answer yields <code>0.054</code> then <code>0.196</code>. The interface labels these values as estimates, not verified understanding.</p>
+<h3 id="policies-goal-and-stopping">2.3 Policies, goal, and stopping</h3>
+<p>Every policy first gives one diagnostic opportunity for each required concept in topological order. Diagnostics update BKT, can teach the simulated student, consume the answer budget, and bypass prerequisite eligibility. Thereafter each policy selects one below-threshold concept:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Policy</th>
+<th>Practice selection rule</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fixed order</td>
+<td>First below-threshold concept in fixed topological order.</td>
+</tr>
+<tr class="even">
+<td>Weakest first</td>
+<td>Lowest estimated mastery, regardless of prerequisites.</td>
+</tr>
+<tr class="odd">
+<td>Prerequisite aware</td>
+<td>Lowest estimated mastery whose <em>direct</em> prerequisite estimates are all at least 0.90.</td>
+</tr>
+</tbody>
+</table>
+<p>Ties follow the graph’s fixed concept order. Declared success requires completed diagnostics and estimated mastery at least <code>0.90</code> for the target and <strong>all</strong> required ancestors. A 100-answer budget ends an unfinished synthetic session without declaring success; success on answer 100 takes precedence. The app can also pause or exhaust its finite question bank. All policies use the same BKT parameters, diagnostics, goal, threshold, and budget. The proposed policy’s explanation connects the selected concept to its estimate and prerequisite status.</p>
+<h3 id="synthetic-student-and-experimental-protocol">2.4 Synthetic student and experimental protocol</h3>
+<p>The evaluator maintains hidden binary mastery for each concept. Initial states are sampled in topological order: a concept starts mastered with probability <code>0.30</code> if all its direct parents are mastered, otherwise it starts unmastered. A mastered concept answers correctly with probability <code>0.90</code>; an unmastered one does so with probability <code>0.25</code>. After an opportunity, an unmastered concept becomes mastered with probability <code>0.15</code> when its direct parents are truly mastered and <code>0.15r</code> otherwise. The multiplier <code>r</code> is <code>0.25</code>, <code>0.50</code>, or <code>1.00</code>, representing strong, moderate, or absent <em>learning-rate</em> penalty. At <code>r = 1</code>, initial mastery still depends on prerequisites. Only the practiced concept can change, and mastery is never forgotten. The tutor receives only answer correctness; hidden states and transitions remain evaluator-only.</p>
+<p>The version-1 protocol was fixed before final outcomes. A disjoint 20-student pilot preceded 200 final students per <code>r</code>, each run under all three policies: <code>200 × 3 × 3 = 1,800</code> final sessions. Each student’s initial state and concept-indexed response and learning draws are reused across policies, so a change in concept interleaving cannot shift another concept’s random stream. Policies can still induce different responses after their hidden states diverge. The same fixed graph and target are used throughout. Figure 1 shows the information boundary: the policy sees correctness and estimates, while the evaluator retains hidden mastery. Implementation checks cover BKT arithmetic, graph acyclicity, policy eligibility, stopping, persistence, and paired simulation behavior. The final run was made after the pilot and test checks; its manifest preserves source and artifact hashes.</p>
+<p>The outcomes are (i) declared completion within 100 answers, (ii) mean answers over <em>all</em> sessions, (iii) mean answers among declared completions, (iv) mean fraction of truly mastered required concepts at termination, (v) premature completions divided by all students, and (vi) premature completions divided by declared completions. Premature means the tutor declared success while at least one required hidden concept was unmastered after the final learning transition. For each <code>r</code>, policy differences and marginal 95% percentile intervals use 2,000 paired student-level bootstrap resamples. Intervals have no multiple-comparison adjustment. Completed-only means compare different policy-dependent subsets and must be interpreted with failure counts.</p>
+<figure>
+<div class="boundary">
+<div class="box hidden">
+Simulator<br>hidden mastery
+</div>
+<div class="arrow">
+→
+</div>
+<div class="box">
+Correct / incorrect answer
+</div>
+<div class="arrow">
+→
+</div>
+<div class="box">
+Tutor BKT estimates<br>and policy choice
+</div>
+<div class="box hidden">
+Evaluator-only<br>outcome record
+</div>
+<div class="arrow">
+←
+</div>
+<div class="box hidden">
+Hidden learning transition
+</div>
+<div class="arrow">
+←
+</div>
+<div class="box">
+Selected concept<br>and feedback
+</div>
+</div>
+<figcaption>
+<strong>Figure 1.</strong> Simulation and tutor information flow. The tutor’s saved JSON contains practice state; hidden mastery and transitions stay in evaluator records.
+</figcaption>
+</figure>
+<h2 id="results">3. Results</h2>
+<h3 id="quantitative-comparison">3.1 Quantitative comparison</h3>
+<p>Table 1 gives the full planned comparison, and Figure 2 shows its sensitivity pattern. When missing prerequisites strongly reduced the simulator’s learning rate (<code>r = 0.25</code>), prerequisite aware and fixed order each completed 167 of 200 sessions; weakest first completed 74. At <code>r = 0.50</code>, the counts were 185, 185, and 147. At <code>r = 1.00</code>, all three completed 194. The two prerequisite-respecting policies’ completion flags and answer counts matched for <em>every paired student</em> at all three settings. Thus the planned experiment provides no completion or answer-efficiency advantage for prerequisite aware over fixed order.</p>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><code>r</code></th>
+<th>Policy</th>
+<th style="text-align: right;">Completed / 200</th>
+<th style="text-align: right;">Mean answers, all</th>
+<th style="text-align: right;">Mean answers, completed</th>
+<th style="text-align: right;">Final hidden mastery</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.25</td>
+<td>Fixed order</td>
+<td style="text-align: right;">167</td>
+<td style="text-align: right;">77.16</td>
+<td style="text-align: right;">72.65</td>
+<td style="text-align: right;">88.06%</td>
+</tr>
+<tr class="even">
+<td>0.25</td>
+<td>Weakest first</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">90.80</td>
+<td style="text-align: right;">75.14</td>
+<td style="text-align: right;">67.94%</td>
+</tr>
+<tr class="odd">
+<td>0.25</td>
+<td>Prerequisite aware</td>
+<td style="text-align: right;">167</td>
+<td style="text-align: right;">77.16</td>
+<td style="text-align: right;">72.65</td>
+<td style="text-align: right;">88.12%</td>
+</tr>
+<tr class="even">
+<td>0.50</td>
+<td>Fixed order</td>
+<td style="text-align: right;">185</td>
+<td style="text-align: right;">73.19</td>
+<td style="text-align: right;">71.01</td>
+<td style="text-align: right;">91.50%</td>
+</tr>
+<tr class="odd">
+<td>0.50</td>
+<td>Weakest first</td>
+<td style="text-align: right;">147</td>
+<td style="text-align: right;">81.41</td>
+<td style="text-align: right;">74.70</td>
+<td style="text-align: right;">86.19%</td>
+</tr>
+<tr class="even">
+<td>0.50</td>
+<td>Prerequisite aware</td>
+<td style="text-align: right;">185</td>
+<td style="text-align: right;">73.19</td>
+<td style="text-align: right;">71.01</td>
+<td style="text-align: right;">91.50%</td>
+</tr>
+<tr class="odd">
+<td>1.00</td>
+<td>Fixed order</td>
+<td style="text-align: right;">194</td>
+<td style="text-align: right;">68.48</td>
+<td style="text-align: right;">67.51</td>
+<td style="text-align: right;">93.06%</td>
+</tr>
+<tr class="even">
+<td>1.00</td>
+<td>Weakest first</td>
+<td style="text-align: right;">194</td>
+<td style="text-align: right;">68.48</td>
+<td style="text-align: right;">67.51</td>
+<td style="text-align: right;">93.31%</td>
+</tr>
+<tr class="odd">
+<td>1.00</td>
+<td>Prerequisite aware</td>
+<td style="text-align: right;">194</td>
+<td style="text-align: right;">68.48</td>
+<td style="text-align: right;">67.51</td>
+<td style="text-align: right;">93.06%</td>
+</tr>
+</tbody>
+</table>
+<div class="small">
+<strong>Table 1.</strong> Final v1 session outcomes. “Completed” includes premature declarations. All unfinished sessions reached the 100-answer budget; repeatable synthetic opportunities prevented question exhaustion.
+</div>
+<figure>
+<img src="figures/v1_outcomes.png" alt="Line charts of tutor completion and final hidden mastery across r values for all three policies.">
+<figcaption>
+<strong>Figure 2.</strong> Final version-1 synthetic evaluation. Each point is 200 sessions. The fixed-order and prerequisite-aware completion lines coincide; hidden-mastery means differ slightly at some settings. Completion is the tutor’s declaration, while hidden mastery is evaluator-only.
+</figcaption>
+</figure>
+<p>Relative to weakest first, prerequisite aware increased completion by <strong>46.5 percentage points</strong> at <code>r = 0.25</code> (paired 95% interval <code>[39.5, 53.0]</code>), used <strong>13.64 fewer answers</strong> on average over all students (<code>[−15.40, −11.76]</code>), and increased final hidden mastery by <strong>20.19 points</strong> (<code>[17.25, 23.06]</code>). At <code>r = 0.50</code>, the corresponding differences were <strong>+19.0 points</strong> in completion (<code>[13.5, 24.5]</code>), <strong>−8.22 answers</strong> (<code>[−9.62, −6.76]</code>), and <strong>+5.31 points</strong> in hidden mastery (<code>[3.56, 7.13]</code>). At <code>r = 1.00</code>, completion and answer use were identical across policies; weakest first had a small 0.25-point higher mean hidden mastery than prerequisite aware, arising only in budget-exhausted sessions. These intervals describe sampling variability in the stipulated synthetic population, not human-learning uncertainty.</p>
+<h3 id="reliability-of-completion">3.2 Reliability of completion</h3>
+<table>
+<thead>
+<tr class="header">
+<th><code>r</code></th>
+<th>Policy</th>
+<th style="text-align: right;">Premature / all 200</th>
+<th style="text-align: right;">Premature / completed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.25</td>
+<td>Fixed order</td>
+<td style="text-align: right;">64 (32.0%)</td>
+<td style="text-align: right;">64/167 (38.3%)</td>
+</tr>
+<tr class="even">
+<td>0.25</td>
+<td>Weakest first</td>
+<td style="text-align: right;">45 (22.5%)</td>
+<td style="text-align: right;">45/74 (60.8%)</td>
+</tr>
+<tr class="odd">
+<td>0.25</td>
+<td>Prerequisite aware</td>
+<td style="text-align: right;">64 (32.0%)</td>
+<td style="text-align: right;">64/167 (38.3%)</td>
+</tr>
+<tr class="even">
+<td>0.50</td>
+<td>Fixed order</td>
+<td style="text-align: right;">80 (40.0%)</td>
+<td style="text-align: right;">80/185 (43.2%)</td>
+</tr>
+<tr class="odd">
+<td>0.50</td>
+<td>Weakest first</td>
+<td style="text-align: right;">81 (40.5%)</td>
+<td style="text-align: right;">81/147 (55.1%)</td>
+</tr>
+<tr class="even">
+<td>0.50</td>
+<td>Prerequisite aware</td>
+<td style="text-align: right;">80 (40.0%)</td>
+<td style="text-align: right;">80/185 (43.2%)</td>
+</tr>
+<tr class="odd">
+<td>1.00</td>
+<td>Fixed order</td>
+<td style="text-align: right;">85 (42.5%)</td>
+<td style="text-align: right;">85/194 (43.8%)</td>
+</tr>
+<tr class="even">
+<td>1.00</td>
+<td>Weakest first</td>
+<td style="text-align: right;">85 (42.5%)</td>
+<td style="text-align: right;">85/194 (43.8%)</td>
+</tr>
+<tr class="odd">
+<td>1.00</td>
+<td>Prerequisite aware</td>
+<td style="text-align: right;">85 (42.5%)</td>
+<td style="text-align: right;">85/194 (43.8%)</td>
+</tr>
+</tbody>
+</table>
+<div class="small">
+<strong>Table 2.</strong> False declarations have two useful denominators. A policy that declares success more often can have more premature cases per initial cohort while a <em>smaller share of its completions</em> is premature.
+</div>
+<p>At <code>r = 0.25</code>, prerequisite aware’s 64 premature declarations exceed weakest first’s 45 per 200 students, yet its conditional premature proportion is lower: <code>64/167 = 38.3%</code> versus <code>45/74 = 60.8%</code>. The paired difference in the conditional proportion is <strong>−22.49 points</strong> (<code>[−32.25, −12.70]</code>). Therefore completion alone overstates reliable attainment. Guessing, slips, assumed BKT parameters, and a finite threshold can let estimates reach 0.90 while hidden mastery remains incomplete.</p>
+<h3 id="qualitative-results">3.3 Qualitative results</h3>
+<p>The trace-selection rule chose the lowest seed in each outcome category, rather than hand-picking a success. Table 3 follows three prerequisite-aware sessions at the strong-penalty setting. These cases show what the aggregate rates conceal: the same tutor stopping rule can correspond to verified simulator mastery, a false declaration, or budget exhaustion.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Seed and outcome at <code>r = 0.25</code></th>
+<th>Observed sequence and evaluator state</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>202612100001</code> · true completion, 64 answers</td>
+<td>All eight concepts began unmastered. A correct first events diagnostic moved the estimate from <code>0.30</code> to <code>0.666</code>; later practice raised it above threshold. The final Naïve Bayes estimate reached <code>0.953</code>, and all eight hidden concepts were mastered.</td>
+</tr>
+<tr class="even">
+<td><code>202612100002</code> · premature completion, 85 answers</td>
+<td>The final three Naïve Bayes responses were correct, raising its estimate to <code>0.953</code>. Hidden Naïve Bayes mastery was still false: only <code>7/8</code> required concepts were truly mastered.</td>
+</tr>
+<tr class="odd">
+<td><code>202612100014</code> · budget exhausted, 100 answers</td>
+<td>Repeated incorrect Naïve Bayes responses left its estimate at <code>0.175</code>; conditional independence and Naïve Bayes remained unmastered, yielding <code>6/8</code> hidden mastery.</td>
+</tr>
+</tbody>
+</table>
+<div class="small">
+<strong>Table 3.</strong> Predeclared selected traces. Hidden states are evaluator-only; the tutor and interface see answers and estimated mastery.
+</div>
+<p>The first trace also provides a concrete check of the two-stage BKT calculation. The second shows that a run of correct answers can cross the decision threshold without a hidden learning transition; the tutor must therefore say “estimated mastery.” The third illustrates the distinct <code>budget_exhausted</code> stopping condition, which never counts as success. In the learner interface, the selection explanation and BKT walkthrough expose the policy’s estimate and prerequisite reasoning; the hidden columns in Table 3 are unavailable to that interface.</p>
+<h2 id="discussion">4. Discussion</h2>
+<h3 id="interpretation-and-implications">4.1 Interpretation and implications</h3>
+<p>The stated objectives were met at the level this project can test: Scholara implements BKT, an explainable prerequisite policy, two planned baselines, a local practice interface, JSON progress, and a reproducible paired simulation. Under the simulator’s strong and moderate prerequisite penalties, prerequisite aware completed more sessions with fewer all-session answers and higher hidden mastery than weakest first. The result is conditional on the environment’s built-in assumption that unmet prerequisites slow learning. It does not show that the policy causes better outcomes for real students.</p>
+<p>The fixed-order tie is especially important. In this graph, reaching prerequisite thresholds in topological order was already sufficient to match prerequisite aware on completion and answer use. The two policies can choose different eligible branches, yet no paired student differed on completion or total answer count. They differed slightly in hidden mastery in a few budget failures. A plausible mechanism is that, with no forgetting and concept-specific random streams, completing each prerequisite before its dependents can preserve the opportunities needed per concept; the 100-answer cutoff can leave different branches partly practiced. This is an interpretation of the observed simulation, not a proven general property of prerequisite graphs. The practical implication is to test a simple prerequisite-respecting baseline before attributing an efficiency gain to a more selective policy.</p>
+<h3 id="limitations">4.2 Limitations</h3>
+<p>The graph is content-informed but not learned or independently validated from student data; the lecture assumes some prerequisite concepts, and the question bank was approved by its owner without difficulty calibration. BKT uses fixed probabilities, binary independent concept states, no forgetting, and a 0.90 decision threshold that often declares success before hidden mastery is complete. The simulator explicitly encodes prerequisite-dependent learning, permits one concept to change per opportunity, and has no real student responses. At <code>r = 1</code>, only the learning-rate penalty disappears; initial mastery remains graph-structured. There is one lecture, one target, 200 sampled students per setting, and a 100-answer cutoff. Synthetic repeatable opportunities do not test finite-bank exhaustion or the interface’s pedagogical effect. The bootstrap intervals are marginal and do not adjust for multiple comparisons. Neither a model estimate nor a simulator’s hidden state is evidence of durable understanding by a person.</p>
+<h3 id="future-work">4.3 Future work</h3>
+<p>The next evaluation should obtain consented human practice and post-test data, calibrate BKT and item difficulty on a development split, and measure retention and transfer rather than only immediate correctness. It should compare graph variants specified before examining their results and use a larger, independently reviewed bank. Human policy comparisons should preserve equal budgets and report completion, post-test learning, and false declarations where an independent assessment is available. These changes address the present model’s parameter, graph, content, and external-validity limits.</p>
+<h2 id="conclusion">5. Conclusion</h2>
+<p>Scholara demonstrates an explainable adaptive-practice system and a controlled way to evaluate its decisions. In 1,800 frozen synthetic v1 sessions, prerequisite-aware selection improved completion and hidden mastery over weakest-first selection when missing prerequisites slowed learning, but matched fixed order on completion and answer use. At <code>r = 1</code>, the completion and answer-count differences disappeared. Many tutor declarations were premature, including <code>64/167</code> prerequisite-aware completions under the strongest penalty. The project therefore supports a narrow conclusion about this graph, simulator, and stopping rule: prerequisite restrictions can matter, but this particular selection rule did not outperform a fixed prerequisite order, and estimated mastery requires independent validation before it is treated as learning.</p>
+<h2 id="references">6. References</h2>
+<div class="refs">
+<p>[1] A. T. Corbett and J. R. Anderson, “Knowledge tracing: Modeling the acquisition of procedural knowledge,” <em>User Modeling and User-Adapted Interaction</em>, vol. 4, pp. 253–278, 1995. <a href="https://perso.liris.cnrs.fr/pierre-antoine.champin/2014/m2iade-ia2/_static/893CorbettAnderson1995.pdf">Paper</a>.</p>
+<p>[2] M. C. Desmarais and R. S. Baker, “A review of recent advances in learner and skill modeling in intelligent learning environments,” <em>User Modeling and User-Adapted Interaction</em>, vol. 22, pp. 9–38, 2012. <a href="https://link.springer.com/content/pdf/10.1007/s11257-011-9106-8.pdf">Paper</a>.</p>
+<p>[3] M. V. Yudelson, K. R. Koedinger, and G. J. Gordon, “Individualized Bayesian knowledge tracing models,” in <em>Artificial Intelligence in Education</em>, 2013. <a href="https://www.cs.cmu.edu/~ggordon/yudelson-koedinger-gordon-individualized-bayesian-knowledge-tracing.pdf">Paper</a>.</p>
+<p>[4] Z. A. Pardos and N. T. Heffernan, “KT-IDEM: Introducing item difficulty to the knowledge tracing model,” in <em>User Modeling, Adaptation and Personalization</em>, pp. 243–254, 2011. <a href="https://web.cs.wpi.edu/~nth/pubs_and_grants/papers/2011/UMAP/Pardos%20Introducing%20Item%20Difficulty.pdf">Paper</a>.</p>
+<p>[5] E. Brunskill, “Estimating prerequisite structure from noisy data,” in <em>Proceedings of the 4th International Conference on Educational Data Mining</em>, 2011. <a href="https://educationaldatamining.org/EDM2011/wp-content/uploads/proc/edm2011_paper9_short_Brunskill.pdf">Paper</a>.</p>
+<p>[6] T. Käser, S. Klingler, A. G. Schwing, and M. Gross, “Dynamic Bayesian networks for student modeling,” <em>IEEE Transactions on Learning Technologies</em>, vol. 10, no. 4, pp. 450–462, 2017. <a href="https://cgl.ethz.ch/Downloads/Publications/Papers/2017/Kae17a/Kae17a.pdf">Paper</a>.</p>
+<p>[7] C. Piech et al., “Deep knowledge tracing,” in <em>Advances in Neural Information Processing Systems</em>, 2015. <a href="https://proceedings.neurips.cc/paper/2015/file/bac9162b47c56fc8a4d2a519803d51b3-Paper.pdf">Paper</a>.</p>
+</div>
+<h2 id="implementation-link">7. Implementation link</h2>
+<p><a href="https://github.com/eddieanokye27/Scholara">Scholara repository</a> · The linked repository contains the Streamlit application and core BKT, graph, policy, and simulator implementation. The frozen protocol and final v1 records, summaries, comparisons, selected traces, and manifest used here are in the local project workspace under <code>experiments/protocol-v1.json</code> and <code>results/final-v1/</code>.</p>
+</body>
+</html>

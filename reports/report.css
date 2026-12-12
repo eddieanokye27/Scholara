@@ -1,0 +1,55 @@
+@page {
+  size: letter;
+  margin: 0.62in 0.68in 0.62in 0.68in;
+}
+html { font-family: Georgia, "Times New Roman", serif; font-size: 10pt; }
+body { color: #1b2530; line-height: 1.27; margin: 0; }
+h1, h2, h3 { font-family: Arial, Helvetica, sans-serif; color: #163b60; break-after: avoid; }
+h1 { font-size: 15pt; margin: 0 0 6pt; line-height: 1.14; }
+h2 { font-size: 11.5pt; margin: 14pt 0 5pt; }
+h3 { font-size: 10pt; margin: 9pt 0 4pt; }
+p { margin: 0 0 7pt; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 7pt 0; padding-left: 19pt; }
+li { margin-bottom: 3pt; }
+table { width: 100%; border-collapse: collapse; font-family: Arial, Helvetica, sans-serif; font-size: 10pt; margin: 6pt 0 9pt; break-inside: avoid; }
+th, td { padding: 4pt 5pt; border-bottom: 0.5pt solid #b9c5d2; vertical-align: top; }
+th { background: #e9eff5; text-align: left; color: #173f67; }
+tr:nth-child(even) td { background: #f7f9fb; }
+caption, figcaption { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; color: #4a5866; text-align: left; }
+figure { margin: 7pt 0 10pt; break-inside: avoid; }
+figure img { width: 100%; max-height: 2.4in; object-fit: contain; }
+.boundary { display: grid; grid-template-columns: 1fr 0.18fr 1.1fr 0.18fr 1fr; gap: 4pt; align-items: center; font-family: Arial, Helvetica, sans-serif; font-size: 10pt; text-align: center; margin-bottom: 5pt; }
+.boundary .box { border: 1pt solid #7f9bb4; background: #f2f6fa; padding: 6pt 4pt; min-height: 28pt; }
+.boundary .hidden { background: #fff4e9; border-color: #d39a5e; }
+.boundary .arrow { color: #355c7c; font-size: 12pt; }
+blockquote { margin: 7pt 0; padding: 6pt 9pt; border-left: 2pt solid #527ba0; background: #f2f6fa; }
+blockquote p:last-child { margin-bottom: 0; }
+code { font-family: "Courier New", monospace; font-size: 10pt; }
+a { color: #164d83; text-decoration: none; }
+.subtitle { font-family: Arial, Helvetica, sans-serif; color: #536475; font-size: 10pt; margin-bottom: 8pt; }
+.authors { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; margin-bottom: 10pt; }
+.small { font-size: 10pt; margin: 5pt 0 8pt; }
+.refs { font-size: 10pt; line-height: 1.22; }
+.refs p { margin-bottom: 5pt; }
+.equation { display: block; text-align: center; margin: 7pt 0; font-family: Georgia, serif; }
+.coverpage, .frontpage { height: 9.55in; break-after: page; box-sizing: border-box; }
+.coverpage { display: flex; flex-direction: column; justify-content: space-between; }
+.cover-meta { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; text-align: right; line-height: 1.5; }
+.cover-main { margin: 0.8in 0 0.2in; }
+.cover-main h1 { font-size: 21pt; line-height: 1.2; max-width: 6.5in; color: #153d66; }
+.cover-main p { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; color: #526374; margin-top: 10pt; }
+.cover-eyebrow { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; text-transform: uppercase; letter-spacing: 1pt; color: #687989; margin-bottom: 8pt; }
+.cover-bottom { margin-bottom: 0.35in; }
+.cover-bottom h2 { font-size: 11pt; margin: 16pt 0 7pt; }
+.roster { max-width: 5.7in; margin-bottom: 20pt; }
+.roster th, .roster td { padding: 5pt 8pt; }
+.frontpage h2 { font-size: 13pt; margin: 0 0 10pt; }
+.frontpage p { font-size: 10.5pt; line-height: 1.35; margin-bottom: 25pt; }
+.frontpage .toc { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; }
+.frontpage .toc > div { display: flex; justify-content: space-between; border-bottom: 0.5pt solid #d6dfe7; padding: 7pt 3pt; }
+.frontpage .toc .toc-sub { padding-left: 15pt; color: #526374; font-size: 10pt; }
+@media print {
+  a { color: #1b2530; }
+  h2, h3 { break-after: avoid; }
+  table, figure, blockquote { break-inside: avoid; }
+}

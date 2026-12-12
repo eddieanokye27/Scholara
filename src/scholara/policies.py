@@ -10,6 +10,7 @@ from scholara.graph import PrerequisiteGraph
 
 class Policy(str, Enum):
     FIXED_ORDER = "fixed_order"
+    GOAL_FIRST = "goal_first"
     WEAKEST_FIRST = "weakest_first"
     PREREQUISITE_AWARE = "prerequisite_aware"
 
@@ -57,6 +58,8 @@ def select_concept(
         return None
     if policy is Policy.FIXED_ORDER:
         return candidates[0]
+    if policy is Policy.GOAL_FIRST:
+        return candidates[-1]
     if policy is Policy.PREREQUISITE_AWARE:
         candidates = [concept for concept in candidates if graph.is_eligible(concept, mastery, threshold)]
         if not candidates:

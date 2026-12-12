@@ -26,11 +26,20 @@ def test_three_policy_rules_diverge_on_branching_graph():
         "bayes_theorem": 0.20,
     }
     assert select_concept(Policy.FIXED_ORDER, order, estimates, graph) == "joint_probability"
+    assert select_concept(Policy.GOAL_FIRST, order, estimates, graph) == "bayes_theorem"
     assert select_concept(Policy.WEAKEST_FIRST, order, estimates, graph) == "bayes_theorem"
     assert select_concept(Policy.PREREQUISITE_AWARE, order, estimates, graph) == "joint_probability"
 
     estimates["joint_probability"] = 0.90
     assert select_concept(Policy.PREREQUISITE_AWARE, order, estimates, graph) == "bayes_theorem"
+
+
+def test_goal_first_uses_reverse_topological_order_after_shared_diagnostics():
+    graph, order = branching_case()
+    estimates = dict.fromkeys(order, 0.30)
+    assert select_concept(Policy.GOAL_FIRST, order, estimates, graph) == "bayes_theorem"
+    estimates["bayes_theorem"] = 0.95
+    assert select_concept(Policy.GOAL_FIRST, order, estimates, graph) == "conditional_probability"
 
 
 def test_equal_mastery_uses_fixed_concept_order():
