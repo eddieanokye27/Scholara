@@ -16,6 +16,7 @@ class Question:
     review_status: str = "metadata"
     reviewed_by: str = ""
 
+    # Unpack question object with detailed feedback logs
     def __post_init__(self) -> None:
         if not isinstance(self.identifier, str) or not self.identifier.strip():
             raise ValueError("question identifier must be a nonempty string")

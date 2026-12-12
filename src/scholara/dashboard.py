@@ -35,6 +35,8 @@ def goal_diagram(graph, target):
             y = 53 + (index - (len(lane) - 1) / 2) * min(44, 80 / len(lane))
             points[concept] = (x, y)
     required = graph.required_concepts(target)
+
+    # clean vector design
     elements = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 326 106">',
                 '<defs><pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse">'
                 '<circle cx="5" cy="5" r="0.8" fill="#426062"/></pattern></defs>',
